@@ -9,10 +9,11 @@ import {FRAME_RATE, CANVAS_W, CANVAS_H} from './types/config';
 import {storyboard, FPS} from './data/storyboard';
 
 /**
- * Root.tsx — Simple Single Story Entry Point
+ * Root.tsx — Dynamic Story Entry Point
  * 
- * Uses storyboard from src/data/storyboard.ts directly.
- * Renders MainVideo composition.
+ * Pre-render step (scripts/prepare-story.cjs) copies selected story into
+ * src/data/storyboard.ts based on ACTIVE_STORY env var.
+ * This component then loads it normally.
  */
 
 export const RemotionRoot: React.FC = () => {
@@ -26,7 +27,7 @@ export const RemotionRoot: React.FC = () => {
       <Composition
         id="MainVideo"
         component={MainVideo}
-        defaultProps={{storyboard, audioPath: 'audio.mp3'}}
+        defaultProps={{storyboard, audioPath: 'audio_banh_mi.mp3'}}
         durationInFrames={totalFrames}
         fps={FRAME_RATE}
         width={CANVAS_W}
