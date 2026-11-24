@@ -184,3 +184,9 @@ Execute in order. Do NOT declare any video task done until all pass.
    - [ ] Character count matches narration (alone = alone).
 5. **Final render only after all checks pass:** `npx remotion render MainVideo out/video.mp4 --overwrite` (add `--browser-executable` if needed). Verify output duration ≈ audio duration (≈50.99s) and file size sane (tens of MB). Summarize all modified files.
 6. **Git + skill update after EVERY render (mandatory since 24/11/2026):** repo initialized with `git init` (`.env` stays untracked via `.gitignore`). After each render: `git add -A` + commit. Then append any new lesson learned to this SKILL.md (font, rig, timing, voice) so the next video inherits it.
+
+## Lessons 25/11/2026 (video 3 — tho-sua-xe-dem-mua)
+- Voice `UsgbMVmY3U59ijwK5mdh` (eleven_v3 + `language_code: vi`) works for Vietnamese narration, same settings as `TSQmL8GUTyX83rgaewuP` (stability 0.55, similarity 0.75). 6 sentences → 41.04s at 1.0x → 29.47s after `atempo=1.4`.
+- Multi-project layout: `projects/<slug>/` holds `storyboard.ts`, `tts-sentences.cjs`, `Thumbnail.tsx`, `audio_1.0x.mp3`, `audio_1.4x.mp3`, `youtube-package.md`, `out/video.mp4` + `out/thumbnail.png`. Root `src/` + `public/audio.mp3` + `out/` = current render workspace.
+- Naming: `out/video_<slug>.mp4` + `out/thumbnail_<slug>.png` + `out/youtube-package-<slug>.md` at root; copied into `projects/<slug>/out/` as canonical `video.mp4` / `thumbnail.png`.
+- Non-soldier civilian stories reuse `soldier` rig + `civilian`/`elder_civilian` outfits for all adult men (repairman Ba, students, son). `house_repair` bg doubles as night repair shop; `village_road` + `shake` camera covers rainy mountain-pass flashback.
