@@ -3,6 +3,7 @@ import {Composition} from 'remotion';
 import {MainVideo} from './MainVideo';
 import {CharacterSheet} from './CharacterSheet';
 import {Thumbnail} from './Thumbnail';
+import {Thumbnail2} from './Thumbnail2';
 import {storyboard} from './data/storyboard';
 import {TOTAL_DURATION} from './types/storyboard';
 
@@ -29,6 +30,7 @@ export const RemotionRoot: React.FC = () => {
         height={1920}
       />
       <Composition id="Thumbnail" component={Thumbnail} durationInFrames={1} fps={FPS} width={1080} height={1920} />
+      <Composition id="Thumbnail2" component={Thumbnail2} durationInFrames={1} fps={FPS} width={1080} height={1920} />
     </>
   );
 };
