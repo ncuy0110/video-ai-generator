@@ -122,17 +122,21 @@ export const CharacterRenderer: React.FC<{
   const isLying = actor.pose === 'lie_in_bed' || actor.pose === 'lie' || actor.pose === 'collapse_roadside';
   const boxW = (isLying ? 420 : 300) * actor.scale;
   const boxH = (isLying ? 340 : 340) * actor.scale;
+  // Grounding (proven v2 formula): top = groundY - boxH + 20*s (stand/walk),
+  // lie/collapse top = groundY - boxH + 110*s. Feet render ~252*s below groundY
+  // via overflow, so groundY ~1080 keeps feet ~1458 above the title overlay (y>1536).
 
   // collapse_roadside: son slumped naturally on wet shoulder — perfect circle head
   // rotated ~60° resting on ground/arm, torso horizontal curved, bent legs,
   // eyes closed (— —), ZERO tears. Same groundY plane as rescuer.
+  // Div top = groundY - 334*s keeps shadow (~y130) at groundY - ~20px, above title zone.
   if (actor.pose === 'collapse_roadside' && actor.who === 'son') {
     return (
       <div
         style={{
           position: 'absolute',
           left: actor.x - boxW / 2,
-          top: actor.groundY - boxH + 110 * actor.scale,
+          top: actor.groundY - 334 * actor.scale,
           width: boxW,
           height: boxH,
         }}
@@ -178,7 +182,7 @@ export const CharacterRenderer: React.FC<{
       style={{
         position: 'absolute',
         left: actor.x - boxW / 2,
-        top: actor.groundY - boxH + (isLying ? 110 * actor.scale : 20 * actor.scale),
+        top: isLying ? actor.groundY - 334 * actor.scale : actor.groundY - boxH + 20 * actor.scale,
         width: boxW,
         height: boxH,
       }}

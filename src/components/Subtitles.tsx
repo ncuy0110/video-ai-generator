@@ -1,6 +1,8 @@
 import React from 'react';
 
-// Clean 1-line bottom subtitle: strictly 1 line, white + thick black outline, bottom safe zone top 85%.
+// Clean 1-line bottom subtitle: strictly 1 line, white + thick black outline.
+// YouTube Shorts safe zone: bottom 20% (y > 1536/1920) is reserved for title/desc overlay —
+// subtitles sit ABOVE it at bottom 22% so text never hides under the overlay.
 // Dynamic font size guarantees long beats never wrap to 2 lines.
 export const Subtitles: React.FC<{text: string}> = ({text}) => {
   if (!text) return null;
@@ -9,7 +11,7 @@ export const Subtitles: React.FC<{text: string}> = ({text}) => {
     <div
       style={{
         position: 'absolute',
-        bottom: '14%',
+        bottom: '22%',
         width: '100%',
         display: 'flex',
         justifyContent: 'center',

@@ -47,13 +47,15 @@ export const SceneRenderer: React.FC<{
             <CharacterRenderer key={i} actor={a} localTime={localTime} globalFrame={globalFrame} />
           ))}
           {scene.bike && (
+            // Bike stays IN FRONT, dropped low at shins/feet (matches approved s08):
+            // wheels ~feet level, handlebar ~knee level — NEVER at face/chest.
             <div
               style={{
                 position: 'absolute',
-                left: (scene.bikeX ?? 640) - 170,
-                top: (scene.bikeGroundY ?? 1620) - 130,
-                width: 340,
-                height: 200,
+                left: (scene.bikeX ?? 640) - 150,
+                top: (scene.bikeGroundY ?? 1620) + 190,
+                width: 300,
+                height: 175,
               }}
             >
               <svg viewBox="-160 -140 320 200" width="100%" height="100%" style={{overflow: 'visible'}}>

@@ -13,16 +13,26 @@ export const SpeechBubble: React.FC<{
   const f = useCurrentFrame();
   const pop = spring({frame: f, fps, from: 0, to: 1, durationInFrames: 12});
   const isLying = speaker.pose === 'lie_in_bed' || speaker.pose === 'lie';
-  // head center: standing rig head at (x, groundY - 320*s - 95*s);
-  // lie_in_bed organic rig head at local (70, 18) -> world (x + 70*s, groundY - 50*s + 18*s)
-  const headX = isLying ? speaker.x + 70 * speaker.scale : speaker.x;
-  const headY = isLying
-    ? speaker.groundY - 32 * speaker.scale
-    : speaker.groundY - 320 * speaker.scale - 95 * speaker.scale;
-  // bubble sits just above head: ~170px above center keeps tail close to speaker
-  const top = Math.max(headY - 170, 140);
-  const left = Math.min(Math.max(headX - 220, 30), 600);
   const long = text.length > 28;
+  // head center (matches CharacterRenderer top = groundY - boxH + 20*s):
+  // top = groundY - 320*s; head svg y = -95 + drop -> abs = groundY - 95*s + drop.
+  const dropExtra =
+    speaker.pose === 'kneel' || speaker.pose === 'crouch_repair'
+      ? 70 * speaker.scale
+      : speaker.pose === 'sit'
+        ? 90 * speaker.scale
+        : 0;
+  const headX = isLying ? speaker.x + 70 * speaker.scale : speaker.x;
+  const headYAdj = isLying
+    ? speaker.groundY - 32 * speaker.scale
+    : speaker.groundY - 95 * speaker.scale + dropExtra;
+  // FIX 25/11d: bubble sits ABOVE the top of head, cách đầu ~180px để không đè mặt.
+  // THÔNG SỐ: headYAdj - 62*scale = top of head; offset -180 = safe distance (empirically tested).
+  // Head center = headYAdj, top of head ≈ headYAdj - 62*scale.
+  // Bubble top = headYAdj - 62*scale - 180 để cách đầu đủ xa, không che mặt.
+  const top = headYAdj - 62 * speaker.scale - 180;
+  const left = Math.min(Math.max(headX - 240, 30), 570);
+  const tailX = Math.min(Math.max(headX - left, 60), 420);
   return (
     <div
       style={{
@@ -54,13 +64,13 @@ export const SpeechBubble: React.FC<{
       </div>
       <div
         style={{
-          width: 34,
-          height: 34,
+          width: 28,
+          height: 28,
           background: '#FFFDF4',
           borderRight: '5px solid #111',
           borderBottom: '5px solid #111',
           transform: 'rotate(45deg)',
-          marginLeft: Math.min(Math.max(headX - left - 17, 40), 320),
+          marginLeft: tailX - 14,
           marginTop: -14,
         }}
       />

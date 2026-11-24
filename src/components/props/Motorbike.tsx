@@ -9,7 +9,7 @@ export const Motorbike: React.FC<{
   variant?: 'upright' | 'fallen' | 'push';
   scale?: number;
   frame?: number;
-}> = ({variant = 'upright', scale = 1.4, frame = 0}) => {
+}> = ({variant = 'upright', scale = 1.0, frame = 0}) => {
   if (variant === 'fallen') {
     return (
       <g transform={`scale(${scale}) rotate(-18)`}>
@@ -33,11 +33,12 @@ export const Motorbike: React.FC<{
       <line x1={-95} y1={0} x2={-10} y2={-60} stroke={OUTLINE} strokeWidth={7} strokeLinecap="round" />
       <line x1={95} y1={0} x2={10} y2={-60} stroke={OUTLINE} strokeWidth={7} strokeLinecap="round" />
       <line x1={-10} y1={-60} x2={10} y2={-60} stroke={OUTLINE} strokeWidth={7} strokeLinecap="round" />
-      <line x1={10} y1={-60} x2={60} y2={-96} stroke={OUTLINE} strokeWidth={6} strokeLinecap="round" />
-      <line x1={60} y1={-96} x2={92} y2={-96} stroke={OUTLINE} strokeWidth={6} strokeLinecap="round" />
+      {/* low handlebar: stays at torso height, NEVER rises to face level */}
+      <line x1={10} y1={-60} x2={52} y2={-72} stroke={OUTLINE} strokeWidth={6} strokeLinecap="round" />
+      <line x1={52} y1={-72} x2={84} y2={-72} stroke={OUTLINE} strokeWidth={6} strokeLinecap="round" />
       <rect x={-44} y={-92} width={70} height={24} rx={11} fill="#36454F" stroke={OUTLINE} strokeWidth={5} />
-      <circle cx={108} cy={-52} r={12} fill="#ffe9a8" stroke={OUTLINE} strokeWidth={4} />
-      <line x1={108} y1={-52} x2={150} y2={-52} stroke="#ffe9a8" strokeWidth={5} opacity={0.55} strokeLinecap="round" />
+      <circle cx={100} cy={-38} r={12} fill="#ffe9a8" stroke={OUTLINE} strokeWidth={4} />
+      <line x1={100} y1={-38} x2={142} y2={-38} stroke="#ffe9a8" strokeWidth={5} opacity={0.55} strokeLinecap="round" />
     </g>
   );
 };
