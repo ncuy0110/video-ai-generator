@@ -104,6 +104,8 @@ export interface Scene {
   bike?: 'upright' | 'fallen' | 'push';
   bikeX?: number;
   bikeGroundY?: number;
+  /** per-scene bike scale multiplier (default 1.0) */
+  bikeScale?: number;
 }
 
 export interface Storyboard {

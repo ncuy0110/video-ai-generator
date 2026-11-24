@@ -1,6 +1,6 @@
 import React from 'react';
 import {AbsoluteFill} from 'remotion';
-import type {Scene} from '../types/storyboard';
+import type {Scene, Storyboard} from '../types/storyboard';
 import {SceneBackground} from './backgrounds/SceneBackground';
 import {Camera} from './Camera';
 import {CharacterRenderer} from './CharacterRenderer';
@@ -12,11 +12,12 @@ import {Motorbike} from './props/Motorbike';
 
 export const SceneRenderer: React.FC<{
   scene: Scene;
+  storyboard: Storyboard;
   localFrame: number;
   localTime: number;
   globalFrame: number;
   durationFrames: number;
-}> = ({scene, localFrame, localTime, globalFrame, durationFrames}) => {
+}> = ({scene, storyboard, localFrame, localTime, globalFrame, durationFrames}) => {
   const progress = durationFrames <= 1 ? 0 : Math.min(1, Math.max(0, localFrame / (durationFrames - 1)));
   const speaker = scene.bubble ? scene.actors.find((a) => a.who === scene.bubble!.who) ?? scene.actors[0] : undefined;
   const showDoor = scene.actors.some((a) => a.arm === 'knock_door');
@@ -46,23 +47,32 @@ export const SceneRenderer: React.FC<{
           {scene.actors.map((a, i) => (
             <CharacterRenderer key={i} actor={a} localTime={localTime} globalFrame={globalFrame} />
           ))}
-          {scene.bike && (
-            // Bike stays IN FRONT, dropped low at shins/feet (matches approved s08):
+          {scene.bike && (() => {
+            // Bike stays IN FRONT, dropped low at shins/feet:
             // wheels ~feet level, handlebar ~knee level — NEVER at face/chest.
-            <div
-              style={{
-                position: 'absolute',
-                left: (scene.bikeX ?? 640) - 150,
-                top: (scene.bikeGroundY ?? 1620) + 190,
-                width: 300,
-                height: 175,
-              }}
-            >
-              <svg viewBox="-160 -140 320 200" width="100%" height="100%" style={{overflow: 'visible'}}>
-                <Motorbike variant={scene.bike} frame={globalFrame} />
-              </svg>
-            </div>
-          )}
+            // Size is PER-SCENE (`scene.bikeScale`, default 1). Do NOT hardcode a
+            // global bike size here — only ONE shot may deviate (s08 needs 1.5×).
+            const bs = scene.bikeScale ?? 1;
+            const BASE_W = 300;
+            const BASE_H = 175;
+            const w = BASE_W * bs;
+            const h = BASE_H * bs;
+            return (
+              <div
+                style={{
+                  position: 'absolute',
+                  left: (scene.bikeX ?? 640) - w / 2,
+                  top: (scene.bikeGroundY ?? 1620) + 190,
+                  width: w,
+                  height: h,
+                }}
+              >
+                <svg viewBox="-160 -140 320 200" width="100%" height="100%" style={{overflow: 'visible'}}>
+                  <Motorbike variant={scene.bike} frame={globalFrame} scale={bs} />
+                </svg>
+              </div>
+            );
+          })()}
         </div>
       </Camera>
       <PostProcess mood={scene.mood} />

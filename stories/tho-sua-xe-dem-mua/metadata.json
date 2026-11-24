@@ -1,0 +1,19 @@
+{
+  "slug": "tho-sua-xe-dem-mua",
+  "title": "Thợ Sửa Xe Đêm Mưa",
+  "voiceId": "UsgbMVmY3U59ijwK5mdh",
+  "voiceSettings": {
+    "stability": 0.55,
+    "similarity_boost": 0.75
+  },
+  "createdDate": "2026-11-25",
+  "lastRender": "2026-11-25T04:30:00Z",
+  "version": 1,
+  "status": "published",
+  "youtubeUrl": "https://youtube.com/shorts/...",
+  "hashtags": ["#ĐiềuTốt", "#VănHóaViệt", "#KhôngAiMột", "#ViệtNam", "#CộngDồng"],
+  "viewCount": 1234,
+  "characters": ["ongba", "son", "student", "passerby"],
+  "backgrounds": ["repair_shop_night", "mountain_pass_rain", "repair_shop_warm_ending"],
+  "duration": 29.47
+}

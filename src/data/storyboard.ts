@@ -38,6 +38,7 @@ export const storyboard: Storyboard = {
       bike: 'upright',
       bikeX: 680,
       bikeGroundY: 1070,
+      bikeScale: 1.5,
       actors: [
         {who: 'ongba', x: 420, groundY: 1070, scale: BA, view: 'front', pose: 'stand', expression: 'sad', outfit: 'mechanic_shirt', arm: 'idle', talk: {from: 0.1, to: 1.3}},
       ],
@@ -54,6 +55,7 @@ export const storyboard: Storyboard = {
       bike: 'upright',
       bikeX: 680,
       bikeGroundY: 1070,
+      bikeScale: 1.5,
       actors: [
         {who: 'ongba', x: 420, groundY: 1070, scale: BA, view: 'threeQuarterRight', pose: 'stand', expression: 'sad', outfit: 'mechanic_shirt', arm: 'idle', talk: {from: 0.1, to: 1.3}},
       ],
@@ -70,6 +72,7 @@ export const storyboard: Storyboard = {
       bike: 'upright',
       bikeX: 660,
       bikeGroundY: 1070,
+      bikeScale: 1.5,
       actors: [
         {who: 'ongba', x: 400, groundY: 1070, scale: BA, view: 'threeQuarterRight', pose: 'crouch_repair', expression: 'sad', outfit: 'mechanic_shirt', arm: 'repair', talk: {from: 0.1, to: 1.3}},
         {who: 'student', x: 760, groundY: 1070, scale: YOUNG, view: 'threeQuarterLeft', pose: 'stand', expression: 'sad', outfit: 'hoodie_blue', arm: 'idle'},
@@ -87,6 +90,7 @@ export const storyboard: Storyboard = {
       bike: 'push',
       bikeX: 620,
       bikeGroundY: 1070,
+      bikeScale: 1.5,
       actors: [
         {who: 'student', x: 480, groundY: 1070, scale: YOUNG, view: 'threeQuarterRight', pose: 'push_bike', expression: 'sad', outfit: 'hoodie_blue', arm: 'grip_bike', talk: {from: 0.1, to: 1.6}},
         {who: 'ongba', x: 800, groundY: 1070, scale: BA, view: 'threeQuarterLeft', pose: 'stand', expression: 'sad', outfit: 'mechanic_shirt', arm: 'idle'},
@@ -149,6 +153,7 @@ export const storyboard: Storyboard = {
       bike: 'upright',
       bikeX: 660,
       bikeGroundY: 1070,
+      bikeScale: 1.5,
       bubble: {text: 'Tụi nhỏ đi học xa nhà, giúp được thì giúp.', who: 'ongba'},
       actors: [
         {who: 'ongba', x: 480, groundY: 1070, scale: 1.65, view: 'front', pose: 'crouch_repair', expression: 'happy', outfit: 'mechanic_shirt', arm: 'repair', talk: {from: 0.1, to: 1.4}},
@@ -166,6 +171,7 @@ export const storyboard: Storyboard = {
       bike: 'upright',
       bikeX: 660,
       bikeGroundY: 1070,
+      bikeScale: 1.5,
       bubble: {text: 'Tụi nhỏ đi học xa nhà, giúp được thì giúp.', who: 'ongba'},
       actors: [
         {who: 'ongba', x: 380, groundY: 1070, scale: BA, view: 'threeQuarterRight', pose: 'crouch_repair', expression: 'happy', outfit: 'mechanic_shirt', arm: 'repair', talk: {from: 0.1, to: 1.6}},
@@ -184,6 +190,7 @@ export const storyboard: Storyboard = {
       bike: 'push',
       bikeX: 600,
       bikeGroundY: 1080,
+      bikeScale: 1.5,
       actors: [
         {who: 'son', x: 460, groundY: 1080, scale: YOUNG, view: 'threeQuarterRight', pose: 'push_bike', expression: 'sad', outfit: 'jacket_grey', arm: 'grip_bike', talk: {from: 0.1, to: 1.6}},
       ],
@@ -211,7 +218,7 @@ export const storyboard: Storyboard = {
       duration: 2.27,
       bg: 'mountain_pass_rain',
       mood: 'night',
-      camera: {kind: 'shake', amount: 6},
+      camera: {kind: 'shake', amount: 2},
       subtitle: 'không ai dừng lại giúp',
       rain: 1.0,
       actors: [
@@ -226,12 +233,13 @@ export const storyboard: Storyboard = {
       duration: 2.27,
       bg: 'mountain_pass_rain',
       mood: 'night',
-      camera: {kind: 'shake', amount: 10},
+      camera: {kind: 'shake', amount: 4},
       subtitle: 'Đêm đó mưa lớn lắm',
       rain: 1.0,
       bike: 'push',
       bikeX: 580,
       bikeGroundY: 1080,
+      bikeScale: 1.5,
       actors: [
         {who: 'son', x: 480, groundY: 1080, scale: YOUNG, view: 'front', pose: 'push_bike', expression: 'cry', outfit: 'jacket_grey', arm: 'grip_bike', talk: {from: 0.1, to: 2.1}},
       ],
@@ -248,6 +256,7 @@ export const storyboard: Storyboard = {
       bike: 'fallen',
       bikeX: 680,
       bikeGroundY: 1070,
+      bikeScale: 1.5,
       actors: [
         {who: 'son', x: 420, groundY: 1070, scale: YOUNG, view: 'front', pose: 'collapse_roadside', expression: 'sad', outfit: 'jacket_grey', arm: 'idle'},
         {who: 'ongba', x: 760, groundY: 1070, scale: BA, view: 'threeQuarterLeft', pose: 'kneel', expression: 'cry', outfit: 'mechanic_shirt', arm: 'hold_hand'},
@@ -265,6 +274,7 @@ export const storyboard: Storyboard = {
       bike: 'upright',
       bikeX: 660,
       bikeGroundY: 1070,
+      bikeScale: 1.5,
       actors: [
         {who: 'ongba', x: 420, groundY: 1070, scale: BA, view: 'front', pose: 'stand', expression: 'sad', outfit: 'mechanic_shirt', arm: 'idle', talk: {from: 0.1, to: 2.3}},
         {who: 'student', x: 740, groundY: 1070, scale: YOUNG, view: 'threeQuarterLeft', pose: 'stand', expression: 'sad', outfit: 'hoodie_rust', arm: 'idle'},
@@ -282,6 +292,7 @@ export const storyboard: Storyboard = {
       bike: 'upright',
       bikeX: 660,
       bikeGroundY: 1070,
+      bikeScale: 1.5,
       actors: [
         {who: 'ongba', x: 360, groundY: 1070, scale: BA, view: 'front', pose: 'stand', expression: 'happy', outfit: 'mechanic_shirt', arm: 'idle', talk: {from: 0, to: 2.3}},
         {who: 'student', x: 640, groundY: 1070, scale: YOUNG, view: 'front', pose: 'stand', expression: 'happy', outfit: 'hoodie_blue', arm: 'idle'},

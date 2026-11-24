@@ -1,0 +1,19 @@
+{
+  "slug": "loi-nhan-gui-vo",
+  "title": "Lời Nhân Gửi Vợ",
+  "voiceId": "TSQmL8GUTyX83rgaewuP",
+  "voiceSettings": {
+    "stability": 0.55,
+    "similarity_boost": 0.75
+  },
+  "createdDate": "2026-11-24",
+  "lastRender": "2026-11-24T10:00:00Z",
+  "version": 1,
+  "status": "published",
+  "youtubeUrl": "https://youtube.com/shorts/...",
+  "hashtags": ["#ĐiềuTốt", "#ViệtNam", "#CộngDồng"],
+  "viewCount": 450,
+  "characters": ["soldier", "mother"],
+  "backgrounds": ["courtyard", "village_gate", "cemetery", "night_bedroom"],
+  "duration": 50.944
+}

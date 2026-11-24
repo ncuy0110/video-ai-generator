@@ -1,18 +1,34 @@
 import React from 'react';
 import {AbsoluteFill, Audio, Series, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
-import {storyboard, FPS} from './data/storyboard';
 import {SceneRenderer} from './components/SceneRenderer';
+import type {Scene, Storyboard} from './types/storyboard';
+import {FPS} from './data/storyboard';
 
-export const MainVideo: React.FC = () => {
+/**
+ * MainVideo — Simple Story Renderer
+ * 
+ * Receives storyboard + audioPath via props (passed from Root.tsx defaultProps).
+ */
+
+interface MainVideoProps {
+  storyboard?: Storyboard;
+  audioPath?: string;
+}
+
+export const MainVideo: React.FC<MainVideoProps> = ({storyboard, audioPath}: MainVideoProps) => {
+  if (!storyboard || !audioPath) {
+    return <div style={{color: 'red'}}>Error: No storyboard or audioPath provided</div>;
+  }
+
   return (
     <AbsoluteFill style={{background: '#000'}}>
-      <Audio src={staticFile(storyboard.audioSrc)} />
+      <Audio src={staticFile(audioPath)} />
       <Series>
         {storyboard.scenes.map((scene) => {
           const durationFrames = Math.round(scene.duration * FPS);
           return (
             <Series.Sequence key={scene.id} durationInFrames={durationFrames}>
-              <SceneView sceneId={scene.id} />
+              <SceneView scene={scene} storyboard={storyboard} />
             </Series.Sequence>
           );
         })}
@@ -21,14 +37,20 @@ export const MainVideo: React.FC = () => {
   );
 };
 
-const SceneView: React.FC<{sceneId: string}> = ({sceneId}) => {
+interface SceneViewProps {
+  scene: Scene;
+  storyboard: Storyboard;
+}
+
+const SceneView: React.FC<SceneViewProps> = ({scene, storyboard}) => {
   const localFrame = useCurrentFrame();
   const {fps} = useVideoConfig();
-  const scene = storyboard.scenes.find((s) => s.id === sceneId)!;
   const durationFrames = Math.round(scene.duration * fps);
+
   return (
     <SceneRenderer
       scene={scene}
+      storyboard={storyboard}
       localFrame={localFrame}
       localTime={localFrame / fps}
       globalFrame={localFrame}

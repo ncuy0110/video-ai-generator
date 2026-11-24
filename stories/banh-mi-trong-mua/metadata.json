@@ -1,0 +1,19 @@
+{
+  "slug": "banh-mi-trong-mua",
+  "title": "Chiếc Bánh Mì Trong Mưa",
+  "voiceId": "UsgbMVmY3U59ijwK5mdh",
+  "voiceSettings": {
+    "stability": 0.55,
+    "similarity_boost": 0.75
+  },
+  "createdDate": "2026-11-25",
+  "lastRender": "2026-11-25T05:06:00Z",
+  "version": 1,
+  "status": "draft",
+  "youtubeUrl": "https://youtube.com/shorts/...",
+  "hashtags": ["#ĐiềuTốt", "#Thương", "#Nhân", "#Từ", "#VậnMệnh", "#ViệtNam"],
+  "viewCount": 0,
+  "characters": ["student", "passerby"],
+  "backgrounds": ["repair_shop_night", "repair_shop_warm_ending"],
+  "duration": 59.0
+}

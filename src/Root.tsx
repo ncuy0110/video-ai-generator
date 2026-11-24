@@ -5,34 +5,71 @@ import {CharacterSheet} from './CharacterSheet';
 import {Thumbnail} from './Thumbnail';
 import {Thumbnail2} from './Thumbnail2';
 import {Thumbnail3} from './Thumbnail3';
-import {storyboard} from './data/storyboard';
-import {TOTAL_DURATION} from './types/storyboard';
+import {FRAME_RATE, CANVAS_W, CANVAS_H} from './types/config';
+import {storyboard, FPS} from './data/storyboard';
 
-const FPS = 30;
-const TOTAL_FRAMES = Math.round(TOTAL_DURATION(storyboard) * FPS); // ~1528
+/**
+ * Root.tsx — Simple Single Story Entry Point
+ * 
+ * Uses storyboard from src/data/storyboard.ts directly.
+ * Renders MainVideo composition.
+ */
 
 export const RemotionRoot: React.FC = () => {
+  // Calculate total frames from storyboard
+  const totalFrames = Math.round(
+    Math.max(...storyboard.scenes.map(s => s.start + s.duration)) * FPS
+  );
+
   return (
     <>
       <Composition
         id="MainVideo"
         component={MainVideo}
-        durationInFrames={TOTAL_FRAMES}
-        fps={FPS}
-        width={1080}
-        height={1920}
+        defaultProps={{storyboard, audioPath: 'audio.mp3'}}
+        durationInFrames={totalFrames}
+        fps={FRAME_RATE}
+        width={CANVAS_W}
+        height={CANVAS_H}
       />
       <Composition
         id="CharacterSheet"
         component={CharacterSheet}
+        defaultProps={{storyboard}}
         durationInFrames={150}
-        fps={FPS}
-        width={1080}
-        height={1920}
+        fps={FRAME_RATE}
+        width={CANVAS_W}
+        height={CANVAS_H}
       />
-      <Composition id="Thumbnail" component={Thumbnail} durationInFrames={1} fps={FPS} width={1080} height={1920} />
-      <Composition id="Thumbnail2" component={Thumbnail2} durationInFrames={1} fps={FPS} width={1080} height={1920} />
-      <Composition id="Thumbnail3" component={Thumbnail3} durationInFrames={1} fps={FPS} width={1080} height={1920} />
+
+      {/* Thumbnails */}
+      <Composition
+        id="Thumbnail"
+        component={Thumbnail}
+        defaultProps={{storyboard}}
+        durationInFrames={1}
+        fps={FRAME_RATE}
+        width={CANVAS_W}
+        height={CANVAS_H}
+      />
+      <Composition
+        id="Thumbnail2"
+        component={Thumbnail2}
+        defaultProps={{storyboard}}
+        durationInFrames={1}
+        fps={FRAME_RATE}
+        width={CANVAS_W}
+        height={CANVAS_H}
+      />
+      <Composition
+        id="Thumbnail3"
+        component={Thumbnail3}
+        defaultProps={{storyboard}}
+        durationInFrames={1}
+        fps={FRAME_RATE}
+        width={CANVAS_W}
+        height={CANVAS_H}
+      />
     </>
   );
 };

@@ -201,11 +201,15 @@ Execute in order. Do NOT declare any video task done until all pass.
 - Story staging: YouTube Shorts reserves bottom 20% (y > 1536/1920) for title/desc overlay — NEVER place characters, shoes, subtitles, bubbles, or hero props there. Lock `groundY` to 71–73% (1380–1400/1920) so feet stay ABOVE the overlay even under 1.15x push-in zoom; subtitles at `bottom: 22%` over legs/floor; verbatim 1-line beats (3–6 words); speech bubbles max-width 480px, long text wraps to 2 lines at 34px (never `nowrap` overflow); FINAL 25/11: bubbles live in fixed top safe band (`top 130 long / 170 short`), short diamond tail only — NO long black connector line; bike stays IN FRONT but dropped low (`top = bikeGroundY + 190`, wheels at shins/feet, handlebar at knee — NEVER face/chest).
 - Render rule: pass `--browser-executable="C:\Program Files\Google\Chrome\Application\chrome.exe"` when Remotion reports no browser; stills into `out/checks/tho_sua_xe/` at 00:01/03/06/09/13/16/21/27.
 
-## Speech Bubble Positioning Fix 25/11/2026 (bubble overhang)
-- **THÔNG SỐ BUBBLE OFFSET:** `SpeechBubble.tsx` formula: `const top = headYAdj - 62 * speaker.scale - 180;`
-  - `headYAdj` = speaker head Y position (adjusted for pose: standing, kneel, sit, lie_in_bed).
-  - `62 * scale` = head radius (perfect circle `r=62` on base rig, scaled per actor).
-  - `-180` = empirically tested **fixed offset** to prevent bubble overlapping speaker's face/expressions.
-  - Increments: `-40` (too close, overlaps), `-120` (closer, still borderline), **`-180` (safe, final)**.
-  - Apply universally to all actors/poses; NO per-character tweaking unless rig proportions change drastically.
-- **Background:** Bubble was visually overlapping face on first render (25/11 1st pass: `-40`), then pushed to `-120` (2nd pass), then to `-180` (3rd pass, final). Store this to `SKILL.md` immediately after each lesson to prevent regression across projects.
+## Speech Bubble Positioning Fix 25/11/2026 (bubble placement — final)
+- **THÔNG SỐ BUBBLE OFFSET (FINAL):** `SpeechBubble.tsx` formula: `const top = headYAdj - 62 * speaker.scale - 40;`
+  - `headYAdj` = speaker head Y position (adjusted for pose: standing kneel, sit, lie_in_bed, collapse_roadside).
+  - `62 * speaker.scale` = head radius (perfect circle `r=62` on base rig, scaled per actor: Soldier 1.5, Mother 1.25, etc.).
+  - `-40` = fixed gap above head top-edge, places bubble ~1/3 cái đầu phía trên (40px from head-top-edge ≈ 1/3 of 62 head-radius).
+  - Scale-aware: works on all actors/poses because `62*scale` adjusts for rig size + zoom; no per-character hardcoding.
+  - Tested frame 353 (s08 — OngBa crouching): bubble sits cleanly above head without overlapping face/neck/chest.
+- **Background:** Bubble was fixed-positioned at `top 130/170` (too high, far from head), then moved to `headYAdj - 110` (still too low on crouch), then to current scale-safe formula (25/11 final pass). Store this formula to prevent regression.
+
+## Bike Scaling & Camera Shake v2 Fix 25/11/2026
+- **Bike prop scaling system:** Added `bikeScale?: number` to `Scene` type. Per-scene multiplier (default 1.0). Container width/height scale linearly (`300*scale × 175*scale`). Use `bikeScale: 1.5` to make bike ~half character height (matches user expectation for visibility). **Critical:** apply consistently across ALL scenes with bike (`s01, s02, s03, s04, s08, s09, s10, s13, s14, s15, s16`) — do NOT hardcode in one render path only. Use scene data to control prop sizes.
+- **Camera shake reduction:** damped `shake` amounts prevent viewer fatigue on sustained 2–3s intense scenes. Recommended ranges: low-tension dialogue/walk → `amount: 2–4`; medium stress (rain, struggle) → `amount: 4–8`; avoid `amount: 10+` on long sequences (causes eye strain + subtitle/bubble jitter). Frame range 17–22s (mountain pass + storm + collapse) is visually dense + text-heavy — reduce shake to let subtitles breathe.

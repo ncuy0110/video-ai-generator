@@ -1,0 +1,19 @@
+{
+  "slug": "bat-chao",
+  "title": "Bắt Chào",
+  "voiceId": "TSQmL8GUTyX83rgaewuP",
+  "voiceSettings": {
+    "stability": 0.55,
+    "similarity_boost": 0.75
+  },
+  "createdDate": "2026-11-25",
+  "lastRender": "2026-11-25T02:00:00Z",
+  "version": 1,
+  "status": "published",
+  "youtubeUrl": "https://youtube.com/shorts/...",
+  "hashtags": ["#ĐiềuTốt", "#CôiCùng"],
+  "viewCount": 320,
+  "characters": ["soldier", "villager", "comrade"],
+  "backgrounds": ["village_road", "bombing"],
+  "duration": 45.0
+}
