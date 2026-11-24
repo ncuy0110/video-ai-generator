@@ -7,12 +7,12 @@ const key = m ? m[1].trim() : '';
 if (!key) { console.error('NO_KEY'); process.exit(1); }
 
 const SENTENCES = [
-  'Chín mươi phần trăm những ngôi mộ vô danh, không bao giờ được người thân nhận lại. Vậy mà ông Tư, nhận một ngôi mộ về mình, suốt ba mươi năm.',
-  'Cả làng bảo ông điên. Chiều nào ông cũng ra nghĩa địa, quét lá, thắp nhang, rồi ngồi kể chuyện, như đang nói với người còn sống.',
-  'Ai hỏi ông thờ ai, ông chỉ cười hiền: Người nợ tôi, một mạng sống.',
-  'Cho đến hôm đó, tấm bia úp mặt bao năm được lật lại. Trên bia, khắc đúng tên của ông.',
-  'Năm xưa, đơn vị tưởng ông đã hy sinh. Người nằm dưới mộ đó, chính là người bạn thân, đã đẩy ông ra khỏi làn đạn.',
-  'Ông giữ ngôi mộ này, để trả một món nợ mạng sống.',
+  'Ba người lính gõ cửa một ngôi nhà nhỏ. Người vợ đang mang bầu, bụng đã vượt mặt, ra mở cửa mà tay còn run.',
+  'Họ không đến để báo tin dữ. Họ đến để giữ một lời hứa với người đồng đội đã ngã xuống.',
+  'Anh ấy bị mất máu quá nhiều, trút hơi thở cuối cùng trên tay chúng tôi. Câu cuối cùng anh nói, là không được gặp mặt con gái mình nữa rồi.',
+  'Anh nhờ chúng tôi gửi lại cho vợ con món quà cuối cùng. Một trái tim, với dòng chữ mãi yêu em.',
+  'Người vợ ôm mặt khóc nức nở. Nhưng đứa bé trong bụng đạp mạnh, như thể cũng nghe được lời cha.',
+  'Có những người lính không bao giờ trở về. Nhưng lời hứa của họ, thì luôn tìm được đường về nhà.',
 ];
 
 const VOICE_ID = 'TSQmL8GUTyX83rgaewuP';
