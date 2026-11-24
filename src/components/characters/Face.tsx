@@ -52,7 +52,9 @@ export const Face: React.FC<{
   const mouthX = expression === 'neutral' || expression === 'angry' || expression === 'happy' || expression === 'surprised' ? 0 : 7;
   const my = 24;
   let mouth: React.ReactNode;
-  if (talking) {
+  // Anti-regression 25/11/2026 (tho-sua-xe overhaul): BAN fake lip-sync `o` mouth on happy.
+  // Happy NEVER shows an open mouth while talking — always the warm smile.
+  if (talking && expression !== 'happy') {
     mouth = (
       <g>
         <ellipse cx={mouthX} cy={my} rx={7} ry={9} fill="#3c1414" />

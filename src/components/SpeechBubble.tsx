@@ -21,7 +21,8 @@ export const SpeechBubble: React.FC<{
     : speaker.groundY - 320 * speaker.scale - 95 * speaker.scale;
   // bubble sits just above head: ~170px above center keeps tail close to speaker
   const top = Math.max(headY - 170, 140);
-  const left = Math.min(Math.max(headX - 200, 40), 640);
+  const left = Math.min(Math.max(headX - 220, 30), 600);
+  const long = text.length > 28;
   return (
     <div
       style={{
@@ -30,6 +31,7 @@ export const SpeechBubble: React.FC<{
         top,
         transform: `scale(${pop})`,
         transformOrigin: '50% 100%',
+        maxWidth: 480,
       }}
     >
       <div
@@ -37,12 +39,14 @@ export const SpeechBubble: React.FC<{
           background: '#FFFDF4',
           border: '5px solid #111',
           borderRadius: 36,
-          padding: '18px 34px',
+          padding: '18px 30px',
           fontFamily: "'BeVietnamProLocal', 'Be Vietnam Pro', Montserrat, sans-serif",
           fontWeight: 800,
-          fontSize: 44,
+          fontSize: long ? 34 : 44,
+          lineHeight: 1.25,
           color: '#111',
-          whiteSpace: 'nowrap',
+          whiteSpace: 'normal',
+          wordBreak: 'keep-all',
           boxShadow: '0 6px 0 rgba(0,0,0,0.35)',
         }}
       >

@@ -7,6 +7,8 @@ import {CharacterRenderer} from './CharacterRenderer';
 import {PostProcess} from './PostProcess';
 import {Subtitles} from './Subtitles';
 import {SpeechBubble} from './SpeechBubble';
+import {RainOverlay} from './RainOverlay';
+import {Motorbike} from './props/Motorbike';
 
 export const SceneRenderer: React.FC<{
   scene: Scene;
@@ -44,9 +46,25 @@ export const SceneRenderer: React.FC<{
           {scene.actors.map((a, i) => (
             <CharacterRenderer key={i} actor={a} localTime={localTime} globalFrame={globalFrame} />
           ))}
+          {scene.bike && (
+            <div
+              style={{
+                position: 'absolute',
+                left: (scene.bikeX ?? 640) - 170,
+                top: (scene.bikeGroundY ?? 1620) - 130,
+                width: 340,
+                height: 200,
+              }}
+            >
+              <svg viewBox="-160 -140 320 200" width="100%" height="100%" style={{overflow: 'visible'}}>
+                <Motorbike variant={scene.bike} frame={globalFrame} />
+              </svg>
+            </div>
+          )}
         </div>
       </Camera>
       <PostProcess mood={scene.mood} />
+      <RainOverlay frame={globalFrame} intensity={scene.rain ?? 0.6} lightning={(scene.rain ?? 0) >= 0.9} />
       {scene.bubble && speaker && <SpeechBubble text={scene.bubble.text} speaker={speaker} localFrame={localFrame} />}
       <Subtitles text={scene.subtitle} />
     </AbsoluteFill>

@@ -9,7 +9,7 @@ export const Subtitles: React.FC<{text: string}> = ({text}) => {
     <div
       style={{
         position: 'absolute',
-        top: '85%',
+        bottom: '14%',
         width: '100%',
         display: 'flex',
         justifyContent: 'center',

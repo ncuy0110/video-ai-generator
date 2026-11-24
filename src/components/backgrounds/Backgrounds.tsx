@@ -39,6 +39,9 @@ export const Background: React.FC<{kind: BgKind; mood?: 'warm' | 'cool' | 'night
         {kind === 'dinner_interior' && <DinnerInterior />}
         {kind === 'night_bedroom' && <NightBedroom />}
         {kind === 'war_night' && <WarNight frame={frame} />}
+        {kind === 'repair_shop_night' && <RepairShopNight frame={frame} />}
+        {kind === 'mountain_pass_rain' && <MountainPassRain frame={frame} />}
+        {kind === 'repair_shop_warm_ending' && <RepairShopWarmEnding frame={frame} />}
       </Overscan>
     </svg>
   );
@@ -274,5 +277,87 @@ const NightBedroom = () => (
     <rect x={110} y={1210} width={830} height={70} rx={22} fill="#e8ddc4" stroke="#111" strokeWidth={5} />
     {/* blanket folded at foot (characters' own blanket drawn by Mother lie_in_bed rig) */}
     <rect x={620} y={1252} width={320} height={48} rx={16} fill="#a84a4a" stroke="#111" strokeWidth={4} />
+  </g>
+);
+
+// Tho-sua-xe story-specific: roadside motorbike repair shack at night, dark navy sky.
+const RepairShopNight: React.FC<{frame?: number}> = ({frame = 0}) => {
+  void frame;
+  return (
+    <g>
+      <rect x={-200} y={-200} width={1480} height={2320} fill="#0b132b" />
+      {/* misty mountain ridge */}
+      <polygon points="-200,900 200,620 480,880 760,640 1280,900 1280,1100 -200,1100" fill="#182238" />
+      <polygon points="-200,980 300,760 700,980 1100,780 1280,980 1280,1150 -200,1150" fill="#101a2e" style={{filter: 'blur(2px)'}} />
+      {/* wet dark road */}
+      <rect x={-200} y={1150} width={1480} height={970} fill="#1a2233" />
+      <polygon points="380,2120 500,1150 580,1150 700,2120" fill="#2c3a52" />
+      <polygon points="480,2120 520,1150 560,1150 600,2120" fill="#46586e" opacity={0.7} />
+      {/* roadside shack */}
+      <rect x={120} y={640} width={840} height={560} rx={10} fill="#4a3826" stroke="#111" strokeWidth={8} />
+      <rect x={380} y={800} width={320} height={400} fill="#131a12" />
+      <rect x={400} y={820} width={280} height={380} fill="#5a4630" />
+      {/* corrugated tin roof overhang */}
+      <polygon points="60,640 1020,640 960,560 120,560" fill="#5a6a7a" stroke="#111" strokeWidth={6} />
+      {[140, 300, 460, 620, 780, 920].map((x) => (
+        <line key={x} x1={x} y1={562} x2={x - 20} y2={638} stroke="#3d4a58" strokeWidth={4} />
+      ))}
+      {/* hanging wooden sign SUA XE */}
+      <line x1={540} y1={640} x2={540} y2={700} stroke="#111" strokeWidth={6} />
+      <rect x={400} y={700} width={280} height={80} rx={10} fill="#7a5a30" stroke="#111" strokeWidth={6} />
+      <text x={540} y={756} textAnchor="middle" fontSize={52} fill="#ffe9a8" fontWeight={800}>SỬA XE</text>
+      {/* stacked tires + toolbox */}
+      <circle cx={180} cy={1240} r={70} fill="none" stroke="#0c0c0e" strokeWidth={22} />
+      <circle cx={180} cy={1120} r={70} fill="none" stroke="#0c0c0e" strokeWidth={22} />
+      <rect x={830} y={1180} width={130} height={90} rx={10} fill="#a83a3a" stroke="#111" strokeWidth={6} />
+      {/* warm hanging bulb under roof */}
+      <line x1={540} y1={640} x2={540} y2={860} stroke="#111" strokeWidth={6} />
+      <ellipse cx={540} cy={900} rx={40} ry={52} fill="#111" />
+      <ellipse cx={540} cy={912} rx={26} ry={36} fill="#ffb703" />
+      <ellipse cx={540} cy={960} rx={330} ry={300} fill="url(#lampGlow)" opacity={0.85} />
+      {/* wet ground reflection */}
+      <ellipse cx={540} cy={1500} rx={380} ry={90} fill="#ffb703" opacity={0.14} />
+    </g>
+  );
+};
+
+const MountainPassRain: React.FC<{frame?: number}> = ({frame = 0}) => {
+  void frame;
+  return (
+    <g>
+      <rect x={-200} y={-200} width={1480} height={2320} fill="#0b132b" />
+      {/* storm clouds */}
+      {[180, 540, 900].map((x, i) => (
+        <ellipse key={x} cx={x} cy={420 - i * 40} rx={260} ry={90} fill="#232e48" opacity={0.9} style={{filter: 'blur(8px)'}} />
+      ))}
+      {/* cliff wall left + guard posts right */}
+      <polygon points="-200,700 320,860 280,1600 -200,1700" fill="#232b3a" stroke="#111" strokeWidth={6} />
+      <polygon points="-200,800 260,920 240,1200 -200,1300" fill="#2e3a4e" opacity={0.8} />
+      {[420, 560, 700, 840, 980].map((x) => (
+        <g key={x}>
+          <rect x={x} y={1180} width={26} height={120} fill="#d8d4c8" stroke="#111" strokeWidth={4} />
+          <rect x={x} y={1180} width={26} height={26} fill="#c62828" />
+        </g>
+      ))}
+      {/* winding asphalt */}
+      <polygon points="200,2120 420,1150 660,1150 880,2120" fill="#232c3d" />
+      <polygon points="480,2120 520,1500 540,1300 560,1500 600,2120" fill="#e8d86a" opacity={0.85} />
+      {/* wet moonlight reflection */}
+      <ellipse cx={540} cy={1650} rx={200} ry={50} fill="#9ab8d8" opacity={0.18} />
+      {/* misty pines */}
+      {[120, 900, 1020].map((x, i) => (
+        <g key={x} opacity={0.7} style={{filter: 'blur(2px)'}}>
+          <polygon points={`${x},${700 - i * 30} ${x - 60},${860 - i * 30} ${x + 60},${860 - i * 30}`} fill="#16202e" />
+          <rect x={x - 10} y={860 - i * 30} width={20} height={60} fill="#0e141d" />
+        </g>
+      ))}
+    </g>
+  );
+};
+
+const RepairShopWarmEnding: React.FC<{frame?: number}> = ({frame = 0}) => (
+  <g>
+    <RepairShopNight frame={frame} />
+    <ellipse cx={540} cy={960} rx={420} ry={380} fill="#ffb703" opacity={0.16} />
   </g>
 );

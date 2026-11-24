@@ -4,6 +4,11 @@ import {Soldier} from './characters/Soldier';
 import {Mother} from './characters/Mother';
 import {Villager} from './characters/Villager';
 import {Comrade} from './characters/Comrade';
+import {OngBa} from './characters/OngBa';
+import {Son} from './characters/Son';
+import {Student} from './characters/Student';
+import {Passerby} from './characters/Passerby';
+import {OUTLINE, SKIN} from './characters/Face';
 
 // Maps storyboard actor -> SVG rig, locked to groundY + scale.
 // talking derived from scene-local time vs talk window -> lip-sync open/close.
@@ -55,6 +60,53 @@ export const CharacterRenderer: React.FC<{
         walkPhase={walkPhase}
         breathe={breathe}
       />
+    ) : actor.who === 'ongba' ? (
+      <OngBa
+        view={actor.view ?? 'front'}
+        pose={actor.pose ?? 'stand'}
+        expression={actor.expression ?? 'sad'}
+        arm={actor.arm ?? 'idle'}
+        pointDir={actor.pointDir ?? 'right'}
+        talking={jawOpen}
+        walkPhase={walkPhase}
+        breathe={breathe}
+        repairPhase={localTime * 9}
+      />
+    ) : actor.who === 'son' ? (
+      <Son
+        view={actor.view ?? 'front'}
+        pose={actor.pose ?? 'stand'}
+        expression={actor.expression ?? 'sad'}
+        arm={actor.arm ?? 'idle'}
+        pointDir={actor.pointDir ?? 'right'}
+        talking={jawOpen}
+        walkPhase={walkPhase}
+        breathe={breathe}
+      />
+    ) : actor.who === 'student' ? (
+      <Student
+        view={actor.view ?? 'front'}
+        pose={actor.pose ?? 'stand'}
+        expression={actor.expression ?? 'sad'}
+        outfit={actor.outfit ?? 'hoodie_blue'}
+        arm={actor.arm ?? 'idle'}
+        pointDir={actor.pointDir ?? 'right'}
+        talking={jawOpen}
+        walkPhase={walkPhase}
+        breathe={breathe}
+      />
+    ) : actor.who === 'passerby' ? (
+      <Passerby
+        view={actor.view ?? 'front'}
+        pose={actor.pose ?? 'stand'}
+        expression={actor.expression ?? 'neutral'}
+        outfit={actor.outfit ?? 'non_la'}
+        arm={actor.arm ?? 'idle'}
+        pointDir={actor.pointDir ?? 'right'}
+        talking={jawOpen}
+        walkPhase={walkPhase}
+        breathe={breathe}
+      />
     ) : (
       <Comrade
         view={actor.view ?? 'front'}
@@ -67,9 +119,59 @@ export const CharacterRenderer: React.FC<{
       />
     );
 
-  const isLying = actor.pose === 'lie_in_bed' || actor.pose === 'lie';
+  const isLying = actor.pose === 'lie_in_bed' || actor.pose === 'lie' || actor.pose === 'collapse_roadside';
   const boxW = (isLying ? 420 : 300) * actor.scale;
   const boxH = (isLying ? 340 : 340) * actor.scale;
+
+  // collapse_roadside: son slumped naturally on wet shoulder — perfect circle head
+  // rotated ~60° resting on ground/arm, torso horizontal curved, bent legs,
+  // eyes closed (— —), ZERO tears. Same groundY plane as rescuer.
+  if (actor.pose === 'collapse_roadside' && actor.who === 'son') {
+    return (
+      <div
+        style={{
+          position: 'absolute',
+          left: actor.x - boxW / 2,
+          top: actor.groundY - boxH + 110 * actor.scale,
+          width: boxW,
+          height: boxH,
+        }}
+      >
+        <svg viewBox="-210 -180 420 340" width="100%" height="100%" style={{overflow: 'visible'}}>
+          <g transform={`translate(0 ${breathe * 0.3})`}>
+            <ellipse cx={0} cy={130} rx={170} ry={24} fill="#000" opacity={0.35} />
+            {/* torso: curved horizontal */}
+            <path
+              d="M -60 60 Q 20 40 110 70 Q 120 90 100 105 Q 20 120 -60 100 Z"
+              fill="#5C6B73"
+              stroke={OUTLINE}
+              strokeWidth={5}
+              strokeLinejoin="round"
+            />
+            {/* bent legs */}
+            <line x1={100} y1={80} x2={160} y2={90} stroke={OUTLINE} strokeWidth={5} strokeLinecap="round" />
+            <line x1={160} y1={90} x2={150} y2={125} stroke={OUTLINE} strokeWidth={5} strokeLinecap="round" />
+            <ellipse cx={150} cy={128} rx={11} ry={6} fill="#191512" />
+            <line x1={95} y1={95} x2={150} y2={108} stroke={OUTLINE} strokeWidth={5} strokeLinecap="round" />
+            <line x1={150} y1={108} x2={142} y2={138} stroke={OUTLINE} strokeWidth={5} strokeLinecap="round" />
+            {/* arm resting on ground */}
+            <line x1={-40} y1={80} x2={-100} y2={120} stroke={OUTLINE} strokeWidth={5} strokeLinecap="round" />
+            <circle cx={-100} cy={120} r={9} fill="#191512" />
+            {/* head: perfect circle rotated ~60°, resting on ground */}
+            <g transform="translate(-120 55) rotate(60)">
+              <circle cx={0} cy={0} r={67} fill={OUTLINE} />
+              <circle cx={0} cy={0} r={62} fill={SKIN} />
+              <path d="M -56 -22 Q -38 -62 4 -62 Q 42 -60 56 -22 L 46 -16 Q 26 -42 0 -44 Q -28 -42 -46 -16 Z" fill="#232a30" stroke={OUTLINE} strokeWidth={3} strokeLinejoin="round" />
+              {/* closed eyes — —, no tears */}
+              <line x1={-28} y1={2} x2={-10} y2={2} stroke={OUTLINE} strokeWidth={3} strokeLinecap="round" />
+              <line x1={10} y1={2} x2={28} y2={2} stroke={OUTLINE} strokeWidth={3} strokeLinecap="round" />
+              <line x1={-10} y1={24} x2={10} y2={24} stroke={OUTLINE} strokeWidth={2} strokeLinecap="round" />
+            </g>
+          </g>
+        </svg>
+      </div>
+    );
+  }
 
   return (
     <div
