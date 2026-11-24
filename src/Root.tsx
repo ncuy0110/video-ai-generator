@@ -1,0 +1,32 @@
+import React from 'react';
+import {Composition} from 'remotion';
+import {MainVideo} from './MainVideo';
+import {CharacterSheet} from './CharacterSheet';
+import {storyboard} from './data/storyboard';
+import {TOTAL_DURATION} from './types/storyboard';
+
+const FPS = 30;
+const TOTAL_FRAMES = Math.round(TOTAL_DURATION(storyboard) * FPS); // ~1528
+
+export const RemotionRoot: React.FC = () => {
+  return (
+    <>
+      <Composition
+        id="MainVideo"
+        component={MainVideo}
+        durationInFrames={TOTAL_FRAMES}
+        fps={FPS}
+        width={1080}
+        height={1920}
+      />
+      <Composition
+        id="CharacterSheet"
+        component={CharacterSheet}
+        durationInFrames={150}
+        fps={FPS}
+        width={1080}
+        height={1920}
+      />
+    </>
+  );
+};

@@ -1,0 +1,20 @@
+# Secrets
+.env
+
+# Large intermediates / cache
+*.log
+*.tmp
+*.wav
+__pycache__/
+node_modules/
+.remotion/
+out/check_*.jpg
+out/*_check.jpg
+dataset_vinnobrain/_tmpwav/
+dataset_vinnobrain/frames/
+dataset_vinnobrain/videos/*.mp4
+remake_pilot/raw.mp4
+remake_pilot/seg_*.mp4
+remake_pilot/card_*.png
+remake_pilot/compare/
+remake_pilot/v*.jpg
