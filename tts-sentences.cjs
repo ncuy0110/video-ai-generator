@@ -7,15 +7,15 @@ const key = m ? m[1].trim() : '';
 if (!key) { console.error('NO_KEY'); process.exit(1); }
 
 const SENTENCES = [
-  'Ba người lính gõ cửa một ngôi nhà nhỏ. Người vợ đang mang bầu, bụng đã vượt mặt, ra mở cửa mà tay còn run.',
-  'Họ không đến để báo tin dữ. Họ đến để giữ một lời hứa với người đồng đội đã ngã xuống.',
-  'Anh ấy bị mất máu quá nhiều, trút hơi thở cuối cùng trên tay chúng tôi. Câu cuối cùng anh nói, là không được gặp mặt con gái mình nữa rồi.',
-  'Anh nhờ chúng tôi gửi lại cho vợ con món quà cuối cùng. Một trái tim, với dòng chữ mãi yêu em.',
-  'Người vợ ôm mặt khóc nức nở. Nhưng đứa bé trong bụng đạp mạnh, như thể cũng nghe được lời cha.',
-  'Có những người lính không bao giờ trở về. Nhưng lời hứa của họ, thì luôn tìm được đường về nhà.',
+  'Đêm nào trời mưa, ông Ba thợ sửa xe vẫn mở tiệm, vá miễn phí cho sinh viên dắt bộ qua đèo.',
+  'Ai cũng bảo ông khờ, sửa không lấy tiền thì lấy gì mà ăn, mà nuôi tiệm.',
+  'Ông chỉ cười hiền, tay vẫn thoăn thoắt vá, bảo tụi nhỏ đi học xa nhà, giúp được thì giúp.',
+  'Mãi sau này người ta mới biết, con trai ông từng chết vì hết xăng giữa đèo, dắt bộ cả chục cây số không ai dừng lại giúp.',
+  'Đêm đó mưa lớn lắm, cậu ấy ướt sũng, kiệt sức mà gục bên vệ đường, khi người ta tìm thấy thì đã muộn.',
+  'Từ ngày đó ông thề, đêm mưa nào cũng mở tiệm, để không ai phải dắt bộ một mình như con trai ông nữa.',
 ];
 
-const VOICE_ID = 'TSQmL8GUTyX83rgaewuP';
+const VOICE_ID = 'UsgbMVmY3U59ijwK5mdh';
 
 (async () => {
   const durs = [];
