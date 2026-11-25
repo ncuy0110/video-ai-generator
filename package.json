@@ -1,7 +1,11 @@
 {
-  "name": "training-ai-video-remotion",
+  "name": "template-2d-story-video",
   "version": "1.0.0",
   "private": true,
+  "description": "Data-driven Remotion template for 2D Vietnamese storytelling Shorts (1080x1920, 30fps).",
+  "engines": {
+    "node": ">=18"
+  },
   "scripts": {
     "studio": "remotion studio",
     "build": "npx remotion bundle",
@@ -14,10 +18,12 @@
     "check:orphans": "node scripts/verify-orphans.cjs",
     "check:secrets": "node scripts/verify-no-secrets.cjs",
     "check:backgrounds": "node scripts/verify-backgrounds.cjs --check",
+    "check": "npm run lint && npm run check:imports && npm run check:fonts && npm run check:orphans && npm run check:secrets && npm run check:backgrounds",
     "review:video": "node scripts/review-with-gemini.cjs",
     "check:sheet": "npx remotion still CharacterSheet out/checks/character_sheet.png --frame=0 --overwrite",
     "render": "npx remotion render MainVideo out/video.mp4 --overwrite --concurrency=50%",
     "render-sheet": "npx remotion render CharacterSheet out/sheet.mp4 --overwrite --concurrency=50%",
+    "render:backgrounds": "node scripts/render-backgrounds.cjs",
     "clean:cache": "node -e \"require('fs').rmSync('node_modules/.cache',{recursive:true,force:true});require('fs').rmSync('node_modules/.remotion-cache',{recursive:true,force:true});console.log('cache cleared')\""
   },
   "dependencies": {

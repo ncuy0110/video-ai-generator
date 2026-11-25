@@ -1,46 +1,65 @@
-import type {Storyboard} from '../../src/types/storyboard';
+import type {Storyboard, SceneActor} from '../../src/types/storyboard';
 
 /**
- * NEW_STORY_TEMPLATE
- * 
+ * NEW_STORY_TEMPLATE — the frozen-engine schema.
+ *
  * INSTRUCTIONS:
- * 1. Replace __STORY_SLUG__ with actual slug (lowercase, hyphens)
- * 2. Replace __VOICE_ID__ with ElevenLabs voice ID
- * 3. Update FPS, W, H, DURATION if needed (usually stay at 30fps, 1080x1920)
- * 4. Set character scales using SCALES registry from src/types/config.ts
- * 5. Build scenes array: each scene = one beat from the script
- *    - groundY must be ABOVE 1536 (YouTube Shorts 20% overlay)
- *    - Subtitles at bottom 22% (y > 1750)
- *    - 3-6 words max per subtitle
- * 6. Verify audio duration in public/stories/__STORY_SLUG__/voice/audio.mp3 matches TOTAL_DURATION
+ * 1. Replace __STORY_SLUG__ with the actual slug (lowercase, hyphens).
+ * 2. Create the folder: stories/__STORY_SLUG__/
+ * 3. Generate the narration into stories/__STORY_SLUG__/voice/audio.mp3:
+ *      node scripts/generate-voice.cjs __STORY_SLUG__
+ * 4. Add a BGM bed (optional) into stories/__STORY_SLUG__/bgm/bgm.mp3.
+ * 5. Write the scenes array below — each scene is one beat from the script.
+ *    - every scene picks one of the 3 LAYOUT PRESETS
+ *      (solo_center | two_shot | desk_interview),
+ *    - every actor declares only its LOOK / POSE / FACING / PROP,
+ *    - ZERO pixel coordinates in a storyboard.
+ * 6. Run `npm run prep` — it measures the narration, writes AUDIO_DURATION /
+ *    TOTAL_DURATION and builds public/audio/__STORY_SLUG__.mp3.
+ * 7. Run `npm run check:grid && npm run check:geometry` before rendering.
+ *
+ * The bottom 20% of the frame is reserved for the channel UI overlay:
+ * nothing (actor, shoe, prop, bubble, subtitle) may enter y > 1536.
  */
 
 export const FPS = 30;
 export const W = 1080;
 export const H = 1920;
-export const DURATION = 0.0; // TODO: set to actual duration in seconds
 
-// Character scales (copy from src/types/config.ts or define locally)
-// const SCALE_NAME = 1.5; // 150% of base rig size
+/** Exact narration length in seconds, measured with ffprobe. */
+export const AUDIO_DURATION = 0.0; // TODO: set to the measured narration length
+/** Grace tail after the last spoken word. */
+export const TAIL = 1.5;
+/** Total duration in frames — never hardcode this. */
+export const TOTAL_DURATION = Math.ceil((AUDIO_DURATION + TAIL) * FPS);
+
+/** One recurring look — copy the pattern for each character in the story. */
+const LEAD_LOOK = {
+  hairStyle: 'short' as const,
+  hairColor: '#23282C',
+  shirtColor: '#B9BFC4',
+  outfit: 'casual' as const,
+};
 
 export const storyboard: Storyboard = {
   fps: FPS,
   width: W,
   height: H,
-  audioSrc: '/stories/__STORY_SLUG__/voice/audio.mp3',
+  /** The mixed track `npm run prep` builds into public/audio/. */
+  audioSrc: 'audio/__STORY_SLUG__.mp3',
   scenes: [
     // SCENE TEMPLATE (copy-paste and customize):
     // {
     //   id: 's01-opening',
     //   start: 0.0,
     //   duration: 1.5,
-    //   bg: 'village_road', // or other BgKind
-    //   mood: 'warm', // 'warm' | 'cool' | 'night'
+    //   bg: 'village_road',
+    //   mood: 'warm',
     //   camera: {kind: 'push_in', from: 1.0, to: 1.1},
-    //   subtitle: '3–6 words verbatim',
+    //   layout: 'solo_center',
     //   actors: [
-    //     {who: 'soldier', x: 540, groundY: 1450, scale: 1.5, view: 'front', pose: 'stand', expression: 'sad'},
-    //   ],
+    //     {look: LEAD_LOOK, expression: 'sad', pose: 'stand'},
+    //   ] as SceneActor[],
     // },
   ],
 };

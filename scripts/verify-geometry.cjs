@@ -42,7 +42,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const {execFileSync} = require('child_process');
+const {run} = require('./run-cli.cjs');
 
 const ROOT = path.join(__dirname, '..');
 const OUT = path.join(ROOT, 'out', 'checks', 'geometry');
@@ -145,10 +145,10 @@ const pickCells = (scenes, fps) => {
 
 const decodeRgb = (file) => {
   const raw = path.join(OUT, '_tmp.raw');
-  execFileSync(
+  run(
     'ffmpeg',
     ['-y', '-i', file, '-f', 'rawvideo', '-pix_fmt', 'rgb24', raw, '-loglevel', 'error'],
-    {cwd: ROOT, shell: true},
+    {cwd: ROOT},
   );
   const buf = fs.readFileSync(raw);
   fs.unlinkSync(raw);
@@ -188,10 +188,10 @@ for (let c = 0; c < cells.length; c++) {
   const row = Math.floor(c / 3);
 
   const cellFile = path.join(OUT, `cell-${c}-${scene.id}.png`);
-  execFileSync(
+  run(
     'ffmpeg',
     ['-y', '-i', TINT, '-vf', `crop=${CELL_W}:${CELL_H}:${col * CELL_W}:${row * CELL_H}`, cellFile, '-loglevel', 'error'],
-    {cwd: ROOT, shell: true},
+    {cwd: ROOT},
   );
 
   const buf = decodeRgb(cellFile);

@@ -28,6 +28,21 @@ node_modules/.cache/
 *.wav
 *.m4a
 
+# ─── Generated mixed audio (built by `npm run prep` from stories/<slug>/) ─────
+# The narration and BGM sources are tracked inside stories/<slug>/; only the
+# mixed track that Remotion plays is generated, so it must NOT be committed.
+public/audio/
+
+# ─── Stray audio outside the story folders ──────────────────────────────────
+# A story's own narration/BGM lives in stories/<slug>/ and IS tracked.
+# Anything else in public/ is a leftover and must not be committed.
+public/*.mp3
+public/*.wav
+public/*.m4a
+public/*.ogg
+public/sent_*.mp3
+!stories/**
+
 # ─── Python (the optional BGM generator + the video analyzer) ───────────────
 __pycache__/
 *.py[cod]
@@ -50,13 +65,10 @@ desktop.ini
 
 # ─── Local-only folders ─────────────────────────────────────────────────────
 _backups/
-dataset_vinnobrain/_tmpwav/
-dataset_vinnobrain/frames/
-remake_pilot/raw.mp4
-remake_pilot/seg_*.mp4
-remake_pilot/card_*.png
-remake_pilot/compare/
-remake_pilot/v*.jpg
+# The narration and BGM of each story ARE tracked — they belong to the story.
+!stories/**/voice/*.mp3
+!stories/**/bgm/*.mp3
+!stories/**/bgm/*.wav
 
 # ─── Review loop state ──────────────────────────────────────────────────────
 out/review_state.json

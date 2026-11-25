@@ -12,6 +12,7 @@
 const {execFileSync} = require('child_process');
 const fs = require('fs');
 const path = require('path');
+const {run} = require('./run-cli.cjs');
 
 const ROOT = path.join(__dirname, '..');
 const OUT_DIR = path.join(ROOT, 'public', 'backgrounds');
@@ -37,17 +38,10 @@ for (const name of BACKGROUNDS) {
   const comp = `Background-${name.replace(/_/g, '-')}`;
   console.log(`\n🎨 Rendering ${name} ...`);
   try {
-    execFileSync(
+    run(
       'npx',
-      [
-        'remotion',
-        'still',
-        comp,
-        out,
-        ...(BROWSER ? [`--browser-executable="${BROWSER}"`] : []),
-        '--log=error',
-      ],
-      {cwd: ROOT, stdio: 'inherit', shell: true},
+      ['remotion', 'still', comp, out, '--log=error'],
+      {cwd: ROOT, stdio: 'inherit'},
     );
     const size = fs.statSync(out).size;
     console.log(`✅ ${name}.png (${(size / 1024).toFixed(1)} KB)`);

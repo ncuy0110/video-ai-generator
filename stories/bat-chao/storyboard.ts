@@ -31,7 +31,7 @@ export const storyboard: Storyboard = {
   fps: FPS,
   width: W,
   height: H,
-  audioSrc: '/stories/bat-chao/voice/audio.mp3',
+  audioSrc: 'audio/bat-chao.mp3',
   scenes: [
     // PLACEHOLDER SCENE STRUCTURE
     // Story beats: soldier evacuation, bombing, comrade sacrifice, battlefield loss.

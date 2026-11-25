@@ -19,13 +19,18 @@
  *   node scripts/mix-bgm.cjs <narration.mp3> <bgm.mp3> <out.mp3> [bgmGainDb]
  *
  * Example:
- *   node scripts/mix-bgm.cjs public/audio_banh_mi.mp3 public/bgm_banh_mi.mp3 \
- *     public/audio_banh_mi_mixed.mp3 -20
+ *   node scripts/mix-bgm.cjs stories/banh-mi-trong-mua/voice/audio.mp3 \
+ *     stories/banh-mi-trong-mua/bgm/bgm.mp3 \
+ *     public/audio/banh-mi-trong-mua.mp3 -20
+ *
+ * NOTE: `npm run prep` already builds this mixed track automatically from the
+ * story-owned sources. This script stays available for one-off re-mixes.
  */
 
 const {execFileSync} = require('child_process');
 const fs = require('fs');
 const path = require('path');
+const {run} = require('./run-cli.cjs');
 
 const ROOT = path.join(__dirname, '..');
 
@@ -60,7 +65,7 @@ for (const f of [narration, bgm]) {
 
 /** Probe duration in seconds via ffprobe. */
 const durationOf = (file) => {
-  const outStr = execFileSync(
+  const outStr = run(
     'ffprobe',
     ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', file],
     {encoding: 'utf8'},
@@ -96,7 +101,7 @@ const filter = [
 ].join(';');
 
 try {
-  execFileSync(
+  run(
     'ffmpeg',
     [
       '-y',

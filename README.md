@@ -47,8 +47,12 @@ src/
   Root.tsx MainVideo.tsx PreviewGrid.tsx ...
 public/
   backgrounds/*.png     # ← DATA: nền của tập hiện tại
-  audio*.mp3 bgm_*.mp3  # narration + BGM
-stories/<slug>/         # nguồn sự thật của từng tập (storyboard.ts + metadata.json)
+  audio/<slug>.mp3      # bản mix narration+BGM (SINH RA lúc prep, git-ignored)
+stories/<slug>/         # nguồn sự thật của từng tập (nằm trong git)
+  storyboard.ts         # ← DATA: kịch bản + thời lượng
+  metadata.json
+  voice/audio.mp3       # narration (tracked)
+  bgm/bgm.mp3           # nhạc nền (tracked)
 scripts/                # pipeline: prep → check → render
 out/                    # output render (git-ignored)
 ```
@@ -56,11 +60,23 @@ out/                    # output render (git-ignored)
 ## Quy trình làm một tập
 
 ```bash
-npm run prep        # đo audio, đồng bộ duration, check nền/import/font, typecheck
+npm run prep        # đo audio, mix BGM, đồng bộ duration, check nền/import/font, typecheck
 npm run check:grid  # -> out/preview_grid.png (contact sheet 3x3)
 npm run check:geometry
 npm run render      # -> out/video.mp4
 ```
+
+## Sinh tài liệu cho một tập mới
+
+```bash
+node scripts/generate-voice.cjs <slug>      # -> stories/<slug>/voice/audio.mp3
+python scripts/make-bgm.py <slug>            # -> stories/<slug>/bgm/bgm.mp3 (tuỳ chọn)
+node scripts/transcribe.cjs                 # -> out/stt_<slug>.json (word-level)
+node scripts/build-subtitles.cjs            # -> src/data/subtitles.ts (verbatim)
+```
+
+`npm run prep` tự sinh bản mix `public/audio/<slug>.mp3` từ hai nguồn đã
+track trong `stories/<slug>/`, nên một clone mới render được ngay.
 
 ## Biến môi trường
 
@@ -83,18 +99,22 @@ Dự án chạy được trên **Linux, macOS và Windows**:
 
 - Không có đường dẫn Chrome hardcode — Remotion tự tải Chrome Headless Shell.
 - Mọi script dùng `path.join()` / `path.resolve()`, không dùng lệnh PowerShell/CMD.
+- `scripts/run-cli.cjs` là lớp trừu tượng duy nhất gọi tiến trình con:
+  trên Linux/macOS spawn thẳng binary (không shell), trên Windows chỉ dùng
+  `cmd.exe` cho các shim `.cmd` (`npx`, `npm`, `yarn`, `pnpm`).
 - Font được bundle trong `src/fonts/` — không phụ thuộc font cài sẵn của OS.
 - Linux phân biệt HOA–THƯỜNG: `npm run check:imports` chặn lỗi casing mà
   Windows không báo.
+- `.gitattributes` ép `LF` cho toàn bộ mã nguồn.
 
 ## Kiểm tra nhanh trước khi commit
 
 ```bash
-npm run lint            # tsc --noEmit
-npm run check:imports   # casing gate
-npm run check:fonts     # Vietnamese glyph gate
-npm run check:backgrounds
+npm run check          # lint + imports + fonts + orphans + secrets + backgrounds
 ```
+
+`npm run prep` chạy tất cả các gate trên cộng với đo audio và typecheck —
+đây là lệnh duy nhất cần chạy trước khi commit.
 
 ## Giấy phép font
 

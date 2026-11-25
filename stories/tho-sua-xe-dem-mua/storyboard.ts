@@ -64,7 +64,7 @@ export const storyboard: Storyboard = {
   fps: FPS,
   width: W,
   height: H,
-  audioSrc: 'audio.mp3',
+  audioSrc: 'audio/tho-sua-xe-dem-mua.mp3',
   scenes: [
     {
       id: 's01-rain-shop',

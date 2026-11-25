@@ -14,9 +14,10 @@ description: Production guide for 2D Vietnamese stick-figure storytelling Shorts
 | Allowed to edit | Forbidden to edit |
 |---|---|
 | `public/backgrounds/*.png` | `src/components/**` |
-| `src/data/storyboard.ts` | new rigs, new layouts, new props |
-| `src/data/subtitles.ts` | `src/types/storyboard.ts` |
-| `public/audio_*.mp3`, `public/bgm_*.mp3` | `src/Root.tsx`, `src/MainVideo.tsx` |
+| `stories/<slug>/storyboard.ts` | new rigs, new layouts, new props |
+| `src/data/storyboard.ts` | `src/types/storyboard.ts` |
+| `src/data/subtitles.ts` | `src/Root.tsx`, `src/MainVideo.tsx` |
+| `stories/<slug>/voice/audio.mp3`, `stories/<slug>/bgm/bgm.mp3` | |
 
 Touching `src/components/` is allowed **only** when the user explicitly asks to upgrade the engine.
 
@@ -35,6 +36,9 @@ Touching `src/components/` is allowed **only** when the user explicitly asks to 
 
 ### 1. Audio & Subtitles
 - TTS narration → mix BGM at **-20dB** under it with a fade-out.
+- Every asset belongs to its story: `stories/<slug>/voice/audio.mp3` (narration)
+  and `stories/<slug>/bgm/bgm.mp3` (bed). `npm run prep` mixes them into
+  `public/audio/<slug>.mp3` — that mixed track is GENERATED, never committed.
 - `TOTAL_DURATION = Math.ceil((AUDIO_DURATION + 1.5) * 30)` where `AUDIO_DURATION` is the **narration** length measured by `ffprobe` (NOT the mixed length — that double-counts the tail and leaves dead air).
 - Subtitles come from **Whisper word-level JSON** → `src/data/subtitles.ts`. 100% verbatim, 3–6 words per beat, one line. Never summarise or hand-edit.
 
@@ -78,7 +82,13 @@ npm run studio        # live preview
 - **Secrets live in `.env`** (git-ignored). Copy `.env.example` → `.env`. A real
   environment variable always wins over `.env`, so CI/Docker work unchanged.
 - **All scripts are POSIX-safe**: `node scripts/*.cjs`, `path.join()` for every
-  path, no PowerShell/CMD.
+  path, no PowerShell/CMD. `scripts/run-cli.cjs` is the ONLY place that spawns
+  a child process: on Linux/macOS it spawns the binary directly (no shell);
+  on Windows it uses `cmd.exe` solely for the `.cmd` shims (`npx`, `npm`,
+  `yarn`, `pnpm`) that Node cannot spawn otherwise.
+- **The storyboard is the source of truth**: `stories/<slug>/storyboard.ts` is
+  edited by hand; `npm run prep` copies it into `src/data/storyboard.ts` and
+  rewrites `AUDIO_DURATION` / `TOTAL_DURATION` / `audioSrc` in both.
 - **Linux is case-sensitive.** `npm run check:imports` catches the imports
   that work on Windows but break on Linux.
 - **Fonts are bundled**, never taken from the OS: `src/fonts/*.ttf` +

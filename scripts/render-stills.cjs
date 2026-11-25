@@ -18,10 +18,15 @@
 const {execFileSync} = require('child_process');
 const fs = require('fs');
 const path = require('path');
+const {run} = require('./run-cli.cjs');
 
 const ROOT = path.join(__dirname, '..');
 
-/** Optional override — when unset, Remotion picks the browser itself. */
+/**
+ * Optional browser override — when unset, Remotion picks the browser itself
+ * (Chrome Headless Shell on Linux). The value is passed as a plain argument,
+ * never through a shell, so a path containing spaces is safe.
+ */
 const BROWSER = process.env.REMOTION_BROWSER_EXECUTABLE;
 
 const composition = process.argv[2] || 'MainVideo';
@@ -31,12 +36,12 @@ const frameArgs = process.argv.slice(4);
 fs.mkdirSync(outDir, {recursive: true});
 
 const render = (frame, name) => {
-    const out = path.join(outDir, `${name}.png`);
+  const out = path.join(outDir, `${name}.png`);
   console.log(`📸 ${name}`);
   const args = ['remotion', 'still', composition, out, `--frame=${frame}`];
-  if (BROWSER) args.push(`--browser-executable="${BROWSER}"`);
+  if (BROWSER) args.push(`--browser-executable=${BROWSER}`);
   args.push('--log=error');
-  execFileSync('npx', args, {cwd: ROOT, stdio: 'inherit', shell: true});
+  run('npx', args, {cwd: ROOT, stdio: 'inherit'});
 };
 
 for (const arg of frameArgs) {

@@ -31,7 +31,7 @@ export const RemotionRoot: React.FC = () => {
       <Composition
         id="MainVideo"
         component={MainVideo}
-        defaultProps={{storyboard, audioPath: 'audio_banh_mi_mixed.mp3'}}
+        defaultProps={{storyboard, audioPath: storyboard.audioSrc}}
         durationInFrames={TOTAL_DURATION}
         fps={FRAME_RATE}
         width={CANVAS_W}

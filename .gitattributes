@@ -19,6 +19,7 @@
 *.yaml    text eol=lf
 *.sh      text eol=lf
 *.txt     text eol=lf
+*.example text eol=lf
 .gitignore      text eol=lf
 .gitattributes  text eol=lf
 
@@ -32,8 +33,11 @@
 *.jpeg    binary
 *.gif     binary
 *.ico     binary
+*.webp    binary
 *.mp3     binary
 *.wav     binary
+*.m4a     binary
+*.ogg     binary
 *.mp4     binary
 *.mov     binary
 *.webm    binary

@@ -39,11 +39,13 @@ export const W = 1080;
 export const H = 1920;
 
 /** Exact narration length in seconds, measured with ffprobe. */
-export const AUDIO_DURATION = 43.68;
+export const AUDIO_DURATION = 43.68; // narration length, measured by ffprobe on stories/banh-mi-trong-mua/voice/audio.mp3
 /** Grace tail after the last spoken word. */
 export const TAIL = 1.5;
 /** Total duration in frames — no 15-second dead-air tail. */
 export const TOTAL_DURATION = Math.ceil((AUDIO_DURATION + TAIL) * FPS); // 1356
+
+
 
 /* ── the two recurring looks ───────────────────────────────────────────────── */
 
@@ -87,7 +89,7 @@ export const storyboard: Storyboard = {
   fps: FPS,
   width: W,
   height: H,
-  audioSrc: '/audio_banh_mi.mp3',
+  audioSrc: 'audio/banh-mi-trong-mua.mp3',
   scenes: [
     // ==============================================================
     // BEAT 1 — 00:00–00:06.5  "Đêm mưa bão năm ấy..."

@@ -10,8 +10,8 @@ const key = requireEnv(
 
 const TEXT = `90% mộ vô danh không bao giờ được nhận lại. Ông Tư nhận một ngôi về mình, suốt 30 năm. Cả làng bảo ông điên. Chiều nào ông cũng quét lá, thắp nhang, ngồi kể chuyện như với người sống. Hỏi thờ ai, ông chỉ cười: người nợ tui một mạng. Hôm đó tấm bia được lật lại. Trên đó khắc đúng tên ông. Năm xưa đơn vị tưởng ông đã chết. Người nằm dưới đó là thằng bạn đã đẩy ông khỏi làn đạn. Ông giữ mộ này để trả một mạng sống.`;
 
-// TSQmL8GUTyX83rgaewuP — voice do user chi dinh
-const VOICE_ID = 'TSQmL8GUTyX83rgaewuP';
+// The voice ID — override with ELEVENLABS_VOICE_ID when it differs.
+const VOICE_ID = process.env.ELEVENLABS_VOICE_ID || 'TSQmL8GUTyX83rgaewuP';
 
 fetch(`https://api.elevenlabs.io/v1/text-to-speech/${VOICE_ID}`, {
   method: 'POST',
@@ -29,7 +29,10 @@ fetch(`https://api.elevenlabs.io/v1/text-to-speech/${VOICE_ID}`, {
       process.exit(1);
     }
     const buf = Buffer.from(await r.arrayBuffer());
-    const out = path.join(__dirname, 'public', 'audio.mp3');
+    // The narration belongs to its story, not to public/.
+    const slug = process.env.ACTIVE_STORY || 'banh-mi-trong-mua';
+    const out = path.join(__dirname, 'stories', slug, 'voice', 'audio.mp3');
+    fs.mkdirSync(path.dirname(out), {recursive: true});
     fs.writeFileSync(out, buf);
     console.log('WROTE', out, buf.length, 'bytes');
   })

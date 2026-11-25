@@ -9,7 +9,7 @@
  * Usage:
  *   node scripts/transcribe.cjs [audioPath] [outJsonPath]
  *
- * Default audio : public/audio_banh_mi.mp3
+ * Default audio : stories/banh-mi-trong-mua/voice/audio.mp3
  * Default output: out/stt_banh_mi.json
  */
 
@@ -25,7 +25,10 @@ const apiKey = requireEnv(
   'Get one at https://elevenlabs.io/app/settings/api-keys',
 );
 
-const audioPath = path.resolve(ROOT, process.argv[2] || 'public/audio_banh_mi.mp3');
+const DEFAULT_STORY = process.env.ACTIVE_STORY || 'banh-mi-trong-mua';
+const DEFAULT_AUDIO = path.join('stories', DEFAULT_STORY, 'voice', 'audio.mp3');
+
+const audioPath = path.resolve(ROOT, process.argv[2] || DEFAULT_AUDIO);
 const outPath = path.resolve(ROOT, process.argv[3] || 'out/stt_banh_mi.json');
 
 if (!fs.existsSync(audioPath)) {

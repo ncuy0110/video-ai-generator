@@ -32,7 +32,7 @@ export const storyboard: Storyboard = {
   fps: FPS,
   width: W,
   height: H,
-  audioSrc: '/stories/loi-nhan-gui-vo/voice/audio.mp3',
+  audioSrc: 'audio/loi-nhan-gui-vo.mp3',
   scenes: [
     // PLACEHOLDER SCENE STRUCTURE
     // Story beats: soldier returns after war, mother doesn't recognize him at first,

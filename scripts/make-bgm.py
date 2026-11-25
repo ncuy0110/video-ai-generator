@@ -2,16 +2,22 @@
 """
 scripts/make-bgm.py
 
-Synthesizes a soft, warm emotional piano/pad bed for the "Nửa ổ bánh mì"
-story and mixes it under the narration at -20 dB.
+Synthesizes a soft, warm emotional piano/pad bed for a story and mixes it under
+the narration at -20 dB.
 
-Output:
-    public/bgm_banh_mi.wav        (soft pad, no narration)
-    public/bgm_banh_mi.mp3        (same, encoded)
-    public/audio_banh_mi_mixed.mp3 (narration + BGM at -20 dB)
+Output (all story-owned — the sources are tracked in git):
+    stories/<slug>/bgm/bgm.wav         (soft pad, no narration)
+    stories/<slug>/bgm/bgm.mp3         (same, encoded)
+    public/audio/<slug>.mp3            (narration + BGM at -20 dB)
 
 Usage:
-    python scripts/make-bgm.py
+    python scripts/make-bgm.py [story-slug]
+
+Default story: banh-mi-trong-mua
+
+NOTE: `npm run prep` mixes the narration with the already-committed
+`stories/<slug>/bgm/bgm.mp3`. This script is only needed to SYNTHESIZE a new
+BGM bed for a story that does not have one yet.
 """
 
 import os
@@ -24,10 +30,13 @@ import numpy as np
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SR = 44100
 
-VOICE = os.path.join(ROOT, "public", "audio_banh_mi.mp3")
-BGM_RAW = os.path.join(ROOT, "public", "bgm_banh_mi.wav")
-BGM = os.path.join(ROOT, "public", "bgm_banh_mi.mp3")
-MIXED = os.path.join(ROOT, "public", "audio_banh_mi_mixed.mp3")
+SLUG = sys.argv[1] if len(sys.argv) > 1 else "banh-mi-trong-mua"
+STORY_DIR = os.path.join(ROOT, "stories", SLUG)
+
+VOICE = os.path.join(STORY_DIR, "voice", "audio.mp3")
+BGM_RAW = os.path.join(STORY_DIR, "bgm", "bgm.wav")
+BGM = os.path.join(STORY_DIR, "bgm", "bgm.mp3")
+MIXED = os.path.join(ROOT, "public", "audio", f"{SLUG}.mp3")
 
 TAIL = 1.5          # seconds of tail after the narration
 FADE = 1.7          # fade-out length (tail + a little extra)
@@ -109,11 +118,17 @@ def probe_duration(path):
 
 
 def main():
+    if not os.path.exists(VOICE):
+        print(f"❌ narration not found: {VOICE}")
+        print("   Fix: generate it first (node scripts/generate-voice.cjs " + SLUG + ")")
+        sys.exit(1)
+
     dur = probe_duration(VOICE)
     total = dur + TAIL
     print(f"narration: {dur:.2f}s   total bed: {total:.2f}s")
 
     # --- synthesize the pad --------------------------------------------
+    os.makedirs(os.path.dirname(BGM_RAW), exist_ok=True)
     bed = build_pad(total)
     write_wav(BGM_RAW, bed)
     print(f"wrote {BGM_RAW}")
@@ -124,6 +139,7 @@ def main():
     print(f"wrote {BGM}")
 
     # --- mix: narration + BGM at -20 dB, fade-out over the tail ----------
+    os.makedirs(os.path.dirname(MIXED), exist_ok=True)
     voice_wav = os.path.join(ROOT, "out", "_voice_tmp.wav")
     bed_wav = os.path.join(ROOT, "out", "_bed_tmp.wav")
     os.makedirs(os.path.join(ROOT, "out"), exist_ok=True)
@@ -164,7 +180,6 @@ def main():
         ]
     )
     print(f"wrote {MIXED}")
-
     for p in (voice_wav, bed_wav):
         try:
             os.remove(p)
