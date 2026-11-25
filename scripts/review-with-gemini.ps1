@@ -45,6 +45,20 @@ if (-not (Test-Path $GEMINI_CMD)) {
   exit 1
 }
 
+# Check for API key
+if (-not $env:GEMINI_API_KEY) {
+  $settingsFile = "$env:USERPROFILE\.gemini\settings.json"
+  if (-not (Test-Path $settingsFile)) {
+    $output = @{
+      verdict = "error"
+      reason = "Gemini API key not configured. Set env variable: `$env:GEMINI_API_KEY = 'your-key-here' or run 'gemini' to configure interactively"
+      timestamp = (Get-Date -Format "o")
+    }
+    $output | ConvertTo-Json -Compress
+    exit 1
+  }
+}
+
 # Review prompt for Gemini
 $REVIEW_PROMPT = @"
 You are a professional video QA reviewer for 2D Vietnamese animated shorts (Remotion + React + SVG).
@@ -85,16 +99,11 @@ while ($attempt -lt $MaxRetries) {
     Write-Host "   Attempt $attempt/$MaxRetries..." -ForegroundColor DarkGray
     
     # Invoke Gemini CLI in headless mode with video file
-    # The video file is passed as an argument; Gemini CLI will embed it in the prompt
-    $geminiArgs = @(
-      '-p',
-      '--output-format', 'json',
-      $REVIEW_PROMPT,
-      "`n[VIDEO: $VideoFullPath]"
-    )
+    # Build the prompt with video reference
+    $fullPrompt = "$REVIEW_PROMPT`n`n[VIDEO: $VideoFullPath]"
     
     # Run Gemini CLI and capture JSON output
-    $rawOutput = & $GEMINI_CMD @geminiArgs 2>&1
+    $rawOutput = & $GEMINI_CMD -p --output-format json $fullPrompt 2>&1
     
     # Try to extract JSON from the output
     # Gemini may return text before/after JSON, so we search for the JSON block

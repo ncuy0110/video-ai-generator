@@ -11,7 +11,20 @@ export const SpeechBubble: React.FC<{
 }> = ({text, speaker, localFrame}) => {
   const {fps} = useVideoConfig();
   const f = useCurrentFrame();
-  const pop = spring({frame: f, fps, from: 0, to: 1, durationInFrames: 12});
+  // Snappier pop-in: stiffer/damped spring, and the bubble starts at 75% scale
+  // (instead of 0) so it never grows "out of nothing" — it snaps into place.
+  const START_SCALE = 0.75;
+  const pop =
+    START_SCALE +
+    (1 - START_SCALE) *
+      spring({
+        frame: f,
+        fps,
+        from: 0,
+        to: 1,
+        durationInFrames: 12,
+        config: {damping: 14, stiffness: 260},
+      });
   const isLying = speaker.pose === 'lie_in_bed' || speaker.pose === 'lie';
   const long = text.length > 28;
   // head center (matches CharacterRenderer top = groundY - boxH + 20*s):

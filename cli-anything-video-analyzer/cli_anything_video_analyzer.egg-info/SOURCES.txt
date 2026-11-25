@@ -1,0 +1,9 @@
+README.md
+setup.py
+video_analyzer.py
+cli_anything_video_analyzer.egg-info/PKG-INFO
+cli_anything_video_analyzer.egg-info/SOURCES.txt
+cli_anything_video_analyzer.egg-info/dependency_links.txt
+cli_anything_video_analyzer.egg-info/entry_points.txt
+cli_anything_video_analyzer.egg-info/requires.txt
+cli_anything_video_analyzer.egg-info/top_level.txt

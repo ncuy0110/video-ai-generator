@@ -1,13 +1,19 @@
 import React from 'react';
 import {AbsoluteFill, Audio, Series, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
 import {SceneRenderer} from './components/SceneRenderer';
+import {Subtitles} from './components/Subtitles';
 import type {Scene, Storyboard} from './types/storyboard';
 import {FPS} from './data/storyboard';
 
 /**
- * MainVideo — Simple Story Renderer
+ * MainVideo — Story Renderer with GLOBAL Subtitles
  * 
  * Receives storyboard + audioPath via props (passed from Root.tsx defaultProps).
+ * 
+ * FIX (25/11/2026): <Subtitles /> now mounts at the ROOT <AbsoluteFill> OUTSIDE <Series>,
+ * so useCurrentFrame() always returns the true global composition frame (0 to TOTAL_DURATION).
+ * Previously, <Subtitles /> was rendered inside <Series.Sequence> / SceneRenderer.tsx,
+ * causing useCurrentFrame() to reset to 0 at every scene cut, looping the first subtitle.
  */
 
 interface MainVideoProps {
@@ -33,6 +39,9 @@ export const MainVideo: React.FC<MainVideoProps> = ({storyboard, audioPath}: Mai
           );
         })}
       </Series>
+
+      {/* GLOBAL SUBTITLES — renders OUTSIDE <Series>, always using true global frame */}
+      <Subtitles />
     </AbsoluteFill>
   );
 };
