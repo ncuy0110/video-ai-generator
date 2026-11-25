@@ -70,8 +70,8 @@ export const Protagonist: React.FC<{
   const armAngleR = armAngle(arm, 'R', armSwing);
 
   // hand item: CV folder for the job seeker
-  const holdCV = !isPoor && (arm === 'idle' || arm === 'hold_item');
-  const holdBanhMi = isPoor && arm === 'hold_item';
+  const holdCV = false;
+  const holdBanhMi = false;
 
   return (
     <g transform={`translate(${tremorX} ${kneelDrop + breathe})`}>
@@ -133,6 +133,17 @@ export const Protagonist: React.FC<{
         <circle cx={0} cy={88} r={9} fill="#191512" />
       </g>
 
+      {/* umbrella (held by right arm when arm='hold_umbrella') */}
+      {arm === 'hold_umbrella' && (
+        <g transform="translate(48 60)">
+          {/* umbrella canopy */}
+          <ellipse cx={0} cy={0} rx={56} ry={38} fill="#E63946" stroke={OUTLINE} strokeWidth={4} />
+          {/* umbrella handle */}
+          <line x1={0} y1={38} x2={0} y2={72} stroke={OUTLINE} strokeWidth={6} strokeLinecap="round" />
+          <circle cx={0} cy={76} r={8} fill={OUTLINE} />
+        </g>
+      )}
+
       {/* hero prop held in hand */}
       {holdCV && (
         <g transform="translate(58 74) rotate(6)">
@@ -175,8 +186,10 @@ export const Protagonist: React.FC<{
 
 function armAngle(arm: ArmAction, side: 'L' | 'R', swing: number): number {
   if (arm === 'offer') return -70;
-  if (arm === 'shake_hand') return -62;
+  // For shake_hand: left arm reaches left (-X), right arm reaches right (+X).
+  if (arm === 'shake_hand') return side === 'L' ? -62 : 62;
   if (arm === 'hold_item') return side === 'L' ? 18 : -18;
+  if (arm === 'hold_umbrella') return side === 'L' ? 18 : -65; // left rests, right up
   if (arm === 'point') return side === 'L' ? -85 : 85;
   if (arm === 'hold_hand') return 28;
   return side === 'L' ? swing : -swing;

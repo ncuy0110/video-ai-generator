@@ -31,8 +31,13 @@ export const ExecutiveDesk: React.FC<{
   const W = 980;
   const H = 210;
   // The desk is a FOREGROUND layer: its top edge must sit around the
-  // characters' waist, not across their chest, so faces stay clear.
-  const top = groundY - 190;
+  // characters' waist/rib area, NOT across chests or faces.
+  // For CEO seated (groundY 1550, pose sit + kneelDrop 90 → render y≈1460):
+  // - Head sits at ~1460 - 95 ≈ 1365 (must be fully ABOVE the desk surface)
+  // - Desk surface should be at ~y=1420 (waist/rib level)
+  // - Calculation: top - 60 + 18 (desk-top rect y in viewBox) = 1420 → top = 1462
+  // - Formula: top = groundY + (1462 - 1550) = groundY - 88
+  const top = groundY - 88;
 
   return (
     <div
@@ -54,8 +59,8 @@ export const ExecutiveDesk: React.FC<{
           {/* panel detail */}
           <rect x={70} y={90} width={W - 140} height={H - 110} rx={6} fill={WOOD_DARK} opacity={0.55} />
 
-          {/* gold "CEO" nameplate */}
-          <g transform="translate(120 6)">
+          {/* gold "CEO" nameplate — RIGHT side of the desk, in front of the CEO */}
+          <g transform="translate(692 6)">
             <rect x={0} y={0} width={168} height={48} rx={6} fill={GOLD} stroke={OUTLINE} strokeWidth={4} />
             <text
               x={84}
@@ -70,22 +75,22 @@ export const ExecutiveDesk: React.FC<{
             </text>
           </g>
 
-          {/* document folder */}
-          <g transform="translate(640 0) rotate(-6)">
+          {/* document folder — LEFT side of the desk */}
+          <g transform="translate(150 0) rotate(-6)">
             <rect x={0} y={6} width={150} height={54} rx={5} fill="#D9C7A2" stroke={OUTLINE} strokeWidth={4} />
             <rect x={10} y={14} width={130} height={38} rx={3} fill="#F3EAD5" stroke={OUTLINE} strokeWidth={2.5} />
           </g>
 
           {/* laptop, open, facing away */}
-          <g transform="translate(400 0)">
+          <g transform="translate(430 0)">
             <rect x={0} y={4} width={120} height={26} rx={4} fill="#5A6068" stroke={OUTLINE} strokeWidth={4} />
             <path d="M 12 4 L 30 -34 L 108 -34 L 118 4 Z" fill="#6E757E" stroke={OUTLINE} strokeWidth={4} strokeLinejoin="round" />
             <line x1={38} y1={-22} x2={98} y2={-22} stroke="#4A5058" strokeWidth={3} strokeLinecap="round" />
           </g>
 
-          {/* the candidate's CV paper */}
+          {/* the candidate's CV paper — LEFT side, in front of the job applicant, on the desk surface */}
           {showCV && (
-            <g transform="translate(300 2) rotate(4)">
+            <g transform="translate(300 32) rotate(4)">
               <rect x={0} y={0} width={132} height={74} rx={4} fill="#FAF7EF" stroke={OUTLINE} strokeWidth={4} />
               <line x1={14} y1={20} x2={92} y2={20} stroke="#9a8b6b" strokeWidth={4} strokeLinecap="round" />
               <line x1={14} y1={36} x2={112} y2={36} stroke="#b3a68c" strokeWidth={3} strokeLinecap="round" />

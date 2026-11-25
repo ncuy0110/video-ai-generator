@@ -231,7 +231,26 @@ Execute in order. Do NOT declare any video task done until all pass.
 5. **Final render only after all checks pass:** `npx remotion render MainVideo out/video.mp4 --overwrite` (add `--browser-executable` if needed). Verify the rendered duration with `ffprobe -v error -show_entries format=duration -of csv=p=0 out/video.mp4` — it MUST be `audioDuration + 1.0s … + 1.6s` (never a hardcoded guess, never a silent frozen tail) and file size sane (tens of MB). Summarize all modified files.
 6. **Git + skill update after EVERY render (mandatory since 24/11/2026):** repo initialized with `git init` (`.env` stays untracked via `.gitignore`). After each render: `git add -A` + commit. Then append any new lesson learned to this SKILL.md (font, rig, timing, voice) so the next video inherits it.
 
-## Lessons 25/11/2026 (video 3 — tho-sua-xe-dem-mua)
+## CRITICAL ARCHITECTURE FIXES 25/11/2026 (banh-mi-trong-mua v2 — GUI Subtitle Loop + Prop Duplication)
+
+### GLOBAL SUBTITLES ARCHITECTURE FIX (banh-mi v2 — 25/11/2026)
+- **HARDENED RULE (Section 6 enforcement):** `<Subtitles />` component MUST mount at the **root `<AbsoluteFill>` OUTSIDE `<Series>`** in `MainVideo.tsx`, never inside `<Series.Sequence>` / `SceneRenderer.tsx`.
+  - **ROOT CAUSE:** When `<Subtitles />` lived inside `SceneRenderer` (called once per scene within a `<Series.Sequence>`), the `useCurrentFrame()` hook returned a **per-scene local frame** that reset to `0` at every scene cut. This caused subtitle loops: first subtitle (`"Đêm mưa bão năm ấy,`) would repeat at every scene boundary (00:03, 00:07, 00:10, 00:12, 00:14, 00:19, 00:22, 00:26, 00:29, 00:33, 00:38, 00:44) because `frame < subtitle.startFrame + subtitle.durationFrames` was always true on the reset frame.
+  - **FIX:** Move `<Subtitles />` to the top-level `<AbsoluteFill>` OUTSIDE `<Series>`. Now `useCurrentFrame()` returns the **true global composition frame** (0 to `TOTAL_DURATION`), so each subtitle plays once at its correct global timestamp.
+  - **Implementation:** `MainVideo.tsx` lines 24–50: removed Subtitles import from `SceneRenderer.tsx`, added import + render at root level (after `</Series>`). Updated comment to document the fix.
+  - **Verification:** Render diagnostic stills at scene boundaries (00:03, 00:07, 00:10, etc.) and confirm subtitle text changes smoothly per audio clause (NOT looping).
+
+### SINGLE-SOURCE HAND-PROP ANCHORING (banh-mi v2 — 25/11/2026)
+- **HARDENED RULE (Section 4 enforcement):** Hand-held props (`BanhMi`, `CVFolder`, tools) must render in **ONLY ONE layer** anchored strictly to the character's `(handX, handY)` joint coordinates — never duplicated across **character rig layer + scene layer**.
+  - **ROOT CAUSE:** `Protagonist.tsx` had `holdBanhMi` / `holdCV` flags that rendered a prop inside the character rig (`translate(58 74)`), AND `SceneRenderer.tsx` had a separate `scene.banhMi` prop positioned at a floating `{x, y}`. This caused duplication bugs:
+    - 00:00–00:09: vertical bánh mì over right eye/forehead (rig layer) + separate smaller bánh mì in hand (scene layer) → two loaves on-screen.
+    - 00:10–00:11: two vertical bánh mì halves like rabbit ears (rig) + empty hand (scene) → misaligned prop positions.
+    - 00:14–00:18: two CV folders (one floating beside cheek with red stamp, one in hand) → visual clutter + staging confusion.
+  - **FIX:** Disable character-rig prop rendering (`holdBanhMi=false`, `holdCV=false` in `Protagonist.tsx` lines 72–73). ALL hand props now render ONLY in `SceneRenderer` via `scene.banhMi` / `scene.JobFolder` (scene-layer only). Character hand coordinates are computed inside `CharacterRenderer` and fed to scene-layer positioning.
+  - **Verification:** Inspect diagnostic stills 00:02, 00:10, 00:15 — confirm single bánh mì prop in hand, no duplicates, props anchored to wrist/palm.
+  - **Future rule:** When adding new hand props, enforce a Single-Source checklist: (1) Define prop in `src/components/props/`, (2) Reference ONLY via `scene.{propName}` in storyboard, (3) Disable any character-rig internal render of that prop, (4) Test duplicate-free on 2–3 stills before commit.
+
+## Anti-regression 25/11/2026 (tho-sua-xe v2 overhaul)
 - Voice `UsgbMVmY3U59ijwK5mdh` (eleven_v3 + `language_code: vi`) works for Vietnamese narration, same settings as `TSQmL8GUTyX83rgaewuP` (stability 0.55, similarity 0.75). 6 sentences → 41.04s at 1.0x → 29.47s after `atempo=1.4`.
    - Multi-project layout: `projects/<slug>/` holds `storyboard.ts`, `tts-sentences.cjs`, `Thumbnail.tsx`, `audio_1.0x.mp3`, `audio_1.4x.mp3`, `youtube-package.md`, `out/video.mp4` + `out/thumbnail.png`. Root `src/` + `public/audio.mp3` + `out/` = current render workspace.
 - Naming: `out/video_<slug>.mp4` + `out/thumbnail_<slug>.png` + `out/youtube-package-<slug>.md` at root; copied into `projects/<slug>/out/` as canonical `video.mp4` / `thumbnail.png`.
@@ -317,3 +336,43 @@ Execute in order. Do NOT declare any video task done until all pass.
 6. Render diagnostic stills at key timestamps, verify no rain indoors, no asset fallbacks, subtitles sync'd.
 7. Render full video: `npx remotion render MainVideo out/video.mp4 --overwrite`
 8. Final check: `ffprobe -v error -show_entries format=duration -of csv=p=0 out/video.mp4` — must be within `AUDIO_DURATION + 1.0s … + 1.6s` band.
+
+---
+
+## SECTION 7: ANTI-REGRESSION RULES (25 NOV 2026 FIX)
+
+Three hardened safeguards added to prevent recurring lỗi từ cảnh phòng CEO, lỗi đạo cụ bay lơ lửng, và bắt tay không khớp:
+
+### Rule 7.1: Backgrounds MUST BE hand-drawn 2D art, never code geometry
+
+**Past bug:** `public/backgrounds/` contained placeholder PNGs generated by SVG Canvas code (hình hộp 3D + tròn vẽ bằng hình học phẳng + blur mờ). Result: low-quality placeholder look unfit for final video.
+
+**Fix (MANDATORY):**
+- When creating `public/backgrounds/*.png`, use **AI image tools or hand-drawn digital art**, NOT code geometry (SVG `<rect>`, `<circle>`, `<path>` exported as PNG).
+- Each scene background must be a cohesive hand-painted or AI-generated 2D illustration with consistent lighting, depth (blurred hậu cảnh), and character-free foreground so actors layer naturally.
+- No grid lines, no geometric primitives, no computer-generated gridded fallback patterns.
+- Examples: "rainy_alley_shelter.png" = wet street corner ở Việt Nam, one-point perspective alley, warm street light, puddle reflections, no people visible. "ceo_office_interior.png" = warm modern office, wooden panel, floor-to-ceiling window with city outside, daylight glow, reserved empty workspace for desk SVG placement.
+
+### Rule 7.2: Prop hand-holding & Z-index desk management
+
+**Past bug:** bánh mì / CV folder / other hand-held props were anchored to static frame coordinates (scene.banhMi.x/y) instead of character hand positions. Result: props floated mid-air unconnected to hands; desk rendered at wrong Z-index, cutting off CEO's face/neck.
+
+**Fix (MANDATORY):**
+- **Props anchored to hand coordinates:** when an actor holds a prop (e.g. `arm: 'hold_item'` or `arm: 'offer'`), compute the actual hand world position from character rig math: `hand_x = actor.x + (shoulderX + handLength*sin(armAngle)) * scale`, `hand_y = actor.groundY - (shoulderY + handLength*cos(armAngle)) * scale`. Props MUST render at or immediately adjacent to that world (hand_x, hand_y), not at hardcoded scene coordinates.
+- **Desk Z-index lock:** when a character sits BEHIND a desk (`pose: 'sit'` or `pose: 'stand'` with `desk: true` in scene), the desk SVG foreground layer (`ExecutiveDesk`) renders ABOVE actor feet/lower torso but BELOW actor head/shoulders. Physics: desk top surface sits at ~waist height (`desk.top = groundY - 190`), so seated CEO's torso hips sit AT desk surface, shoulders/head FAR ABOVE. No body part may protrude below the desk surface; use `clipPath` if needed to mask lower torso/leg artifacts behind the desk front face.
+- **Hand coordinates must NEVER reach hardcoded Y values near the head.** Props crutched to `headY` or hardcoded `y=1000` read as floating mid-air.
+
+### Rule 7.3: Two-character symmetric interactions (hand-shake, hand-hold, hug)
+
+**Past bug:** when two characters interact at distance (e.g. handshake at 00:40), both characters' arms extended toward the SAME side (+X) instead of toward each other. Result: one character's arm waved off-screen; hands never touched.
+
+**Fix (MANDATORY):**
+- **Protagonist (left) always uses RIGHT hand (+X):** `arm: 'shake_hand'` → `armAngleR = +62°` (right arm reaches right), `armAngleL = idle`.
+- **BeneficiaryCEO (right) always uses LEFT hand (-X):** `arm: 'shake_hand'` → `armAngleL = -62°` (left arm reaches left), `armAngleR = idle`.
+- **Hand meeting point:** compute the midpoint X between the two characters' hand tips; verify both hands' render positions visually overlap or touch at that midpoint before deeming the interaction complete.
+- **Same rule for `arm: 'hold_hand'` and `arm: 'hug'`:** left-character left hand stays low/resting, right hand reaches right; right-character right hand stays low, left hand reaches left. If a character wears `arm: 'hold_item'` while another holds `arm: 'hold_hand'`, ensure the holding character's gesture reaches across the gap to the item holder's opposite-side hand.
+- **Test in stills:** export frames at interaction moments (00:10 hand-off bánh mì, 00:40 handshake, any hug) and verify hand positions on screen, not just armAngle math.
+
+---
+
+(END SKILL.md)

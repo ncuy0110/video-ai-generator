@@ -187,7 +187,8 @@ export const BeneficiaryCEO: React.FC<{
 
 function armAngle(arm: ArmAction, side: 'L' | 'R', swing: number): number {
   if (arm === 'offer') return -70;
-  if (arm === 'shake_hand') return -62;
+  // For shake_hand: left arm reaches left (-X), right arm reaches right (+X).
+  if (arm === 'shake_hand') return side === 'L' ? -62 : 62;
   if (arm === 'hold_hand') return 28;
   if (arm === 'point') return side === 'L' ? -85 : 85;
   return side === 'L' ? swing : -swing;

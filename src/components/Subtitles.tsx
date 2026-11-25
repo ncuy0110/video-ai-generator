@@ -8,10 +8,14 @@ import {subtitles} from '../data/subtitles';
  *
  * Styling rules for YouTube Shorts:
  *  - STRICTLY one line, 3–6 words, white #FFFFFF with a thick #000000 stroke.
- *  - Locked at top: 86% (block spans ~86%–88%). The bottom 20% is reserved
+ *  - Locked at top: 89% (block spans ~88%–90%). The bottom 15% is reserved
  *    for the channel UI overlay, so the text never dips into it.
- *  - Characters are framed HIGHER (groundY 78%–82%) so the subtitle never
+ *  - Characters are framed HIGHER (groundY 79%–81%) so the subtitle never
  *    covers a face, mouth, chin or neck.
+ *
+ * FIX (25/11/2026): <Subtitles /> now mounts at the root <AbsoluteFill> OUTSIDE <Series>,
+ * so useCurrentFrame() returns the TRUE GLOBAL frame (0 to TOTAL_DURATION), not a
+ * per-scene local frame that resets to 0 at every cut.
  */
 export const Subtitles: React.FC = () => {
   const frame = useCurrentFrame();
@@ -25,7 +29,7 @@ export const Subtitles: React.FC = () => {
     <div
       style={{
         position: 'absolute',
-        top: '86%',
+        top: '89%',
         left: 0,
         width: '100%',
         display: 'flex',

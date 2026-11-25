@@ -5,7 +5,6 @@ import {SceneBackground} from './backgrounds/SceneBackground';
 import {Camera} from './Camera';
 import {CharacterRenderer} from './CharacterRenderer';
 import {PostProcess} from './PostProcess';
-import {Subtitles} from './Subtitles';
 import {SpeechBubble} from './SpeechBubble';
 import {RainOverlay} from './RainOverlay';
 import {Motorbike} from './props/Motorbike';
@@ -79,14 +78,26 @@ export const SceneRenderer: React.FC<{
               style={{
                 position: 'absolute',
                 left: 540,
-                top: 700,
+                top: 850,
                 transform: 'translate(-50%, -50%)',
-                opacity: 0.32,
+                opacity: 0.42,
                 pointerEvents: 'none',
               }}
             >
-              <svg width={220} height={300} viewBox="-80 -110 160 220" style={{overflow: 'visible'}}>
-                <BanhMi state="half" scale={1.4} />
+              <svg width={260} height={260} viewBox="0 0 260 260" style={{overflow: 'visible'}}>
+                {/* warm glowing circle vignette (cream/khaki with soft glow) */}
+                <defs>
+                  <radialGradient id="flashbackGlow" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stopColor="#FAF0D9" stopOpacity={0.9} />
+                    <stop offset="70%" stopColor="#E8D7B8" stopOpacity={0.6} />
+                    <stop offset="100%" stopColor="#D4BFA3" stopOpacity={0.1} />
+                  </radialGradient>
+                </defs>
+                <circle cx={130} cy={130} r={125} fill="url(#flashbackGlow)" stroke="#C9B9A3" strokeWidth={2} opacity={0.8} />
+                {/* bánh mì half inside, rotated 30° */}
+                <g transform="translate(130 130) rotate(30)">
+                  <BanhMi state="half" scale={1.3} />
+                </g>
               </svg>
             </div>
           )}
@@ -98,7 +109,7 @@ export const SceneRenderer: React.FC<{
           {scene.rejectionStamps && (
             <JobFolder
               x={scene.actors[0] ? scene.actors[0].x + 52 : 600}
-              y={scene.actors[0] ? scene.actors[0].groundY - 210 : 1100}
+              y={scene.actors[0] ? scene.actors[0].groundY - 85 : 1200}
               scale={0.72}
               rotate={-8}
               stamped={3}
@@ -169,8 +180,6 @@ export const SceneRenderer: React.FC<{
           </div>
         </div>
       )}
-
-      <Subtitles />
     </AbsoluteFill>
   );
 };

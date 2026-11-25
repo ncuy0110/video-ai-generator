@@ -59,17 +59,18 @@ export const storyboard: Storyboard = {
         {
           who: 'protagonist',
           x: 420,
-          // groundY 80% -> feet at ~1590, subtitles at 86% never touch the body
-          groundY: 1510,
+          // groundY raised to 1550 (keeping feet well above subtitle zone at 89%)
+          groundY: 1550,
           scale: 1.25,
           view: 'threeQuarterRight',
           pose: 'walk',
           expression: 'sad',
           outfit: 'poor_student',
-          arm: 'hold_item',
+          arm: 'hold_umbrella',
         },
       ],
-      banhMi: {state: 'whole', x: 476, y: 1340, scale: 0.95, rotate: 8},
+      // bánh mì in left hand area: x = actor.x - 85*scale, y = groundY - 180*scale
+      banhMi: {state: 'whole', x: 294, y: 1325, scale: 0.95, rotate: 8},
       rain: 0.95,
     },
     {
@@ -84,16 +85,17 @@ export const storyboard: Storyboard = {
         {
           who: 'protagonist',
           x: 400,
-          groundY: 1510,
+          groundY: 1550,
           scale: 1.25,
           view: 'front',
           pose: 'stand',
           expression: 'sad',
           outfit: 'poor_student',
-          arm: 'hold_item',
+          arm: 'hold_umbrella',
         },
       ],
-      banhMi: {state: 'whole', x: 456, y: 1340, scale: 0.95, rotate: 8},
+      // bánh mì in left hand area: x = actor.x - 85*scale
+      banhMi: {state: 'whole', x: 294, y: 1345, scale: 0.95, rotate: 8},
       rain: 0.9,
     },
 
@@ -114,7 +116,7 @@ export const storyboard: Storyboard = {
         {
           who: 'protagonist',
           x: 400,
-          groundY: 1510,
+          groundY: 1550,
           scale: 1.25,
           view: 'threeQuarterRight',
           pose: 'stand',
@@ -125,7 +127,7 @@ export const storyboard: Storyboard = {
         {
           who: 'beneficiary_ceo',
           x: 790,
-          groundY: 1520,
+          groundY: 1560,
           scale: 1.22,
           view: 'threeQuarterLeft',
           pose: 'crouch_shiver',
@@ -134,7 +136,8 @@ export const storyboard: Storyboard = {
           tremble: 2.4,
         },
       ],
-      banhMi: {state: 'whole', x: 456, y: 1330, scale: 0.95, rotate: 8},
+      // bánh mì in left hand: x = actor.x - 85*scale
+      banhMi: {state: 'whole', x: 294, y: 1305, scale: 0.95, rotate: 8},
       rain: 0.85,
     },
     {
@@ -149,7 +152,7 @@ export const storyboard: Storyboard = {
         {
           who: 'protagonist',
           x: 500,
-          groundY: 1510,
+          groundY: 1550,
           scale: 1.25,
           view: 'threeQuarterRight',
           pose: 'stand',
@@ -160,7 +163,7 @@ export const storyboard: Storyboard = {
         {
           who: 'beneficiary_ceo',
           x: 780,
-          groundY: 1520,
+          groundY: 1560,
           scale: 1.22,
           view: 'threeQuarterLeft',
           pose: 'crouch_shiver',
@@ -169,7 +172,10 @@ export const storyboard: Storyboard = {
           tremble: 2.4,
         },
       ],
-      banhMi: {state: 'breaking', x: 600, y: 1290, scale: 1.05, rotate: 4},
+      // bánh mì breaking state - TWO halves separating
+      // Left half (protagonist's side): x = actor[0].x - 60*scale
+      // Right half (beneficiary's side): x = actor[1].x + 60*scale
+      banhMi: {state: 'breaking', x: 575, y: 1200, scale: 1.05, rotate: 4},
       rain: 0.8,
     },
     {
@@ -184,7 +190,7 @@ export const storyboard: Storyboard = {
         {
           who: 'protagonist',
           x: 520,
-          groundY: 1510,
+          groundY: 1515,
           scale: 1.25,
           view: 'threeQuarterRight',
           pose: 'stand',
@@ -195,7 +201,7 @@ export const storyboard: Storyboard = {
         {
           who: 'beneficiary_ceo',
           x: 780,
-          groundY: 1520,
+          groundY: 1525,
           scale: 1.22,
           view: 'threeQuarterLeft',
           pose: 'crouch_shiver',
@@ -204,7 +210,8 @@ export const storyboard: Storyboard = {
           tremble: 1.6,
         },
       ],
-      banhMi: {state: 'half', x: 630, y: 1300, scale: 1.0, rotate: -6},
+      // nửa bánh mì được trao - nằm giữa hai tay: x = midpoint
+      banhMi: {state: 'half', x: 650, y: 1200, scale: 1.0, rotate: -6},
       rain: 0.7,
     },
 
@@ -236,7 +243,7 @@ export const storyboard: Storyboard = {
         {
           who: 'protagonist',
           x: 470,
-          groundY: 1510,
+          groundY: 1550,
           scale: 1.25,
           view: 'threeQuarterRight',
           pose: 'walk',
@@ -267,7 +274,7 @@ export const storyboard: Storyboard = {
         {
           who: 'protagonist',
           x: 460,
-          groundY: 1480,
+          groundY: 1550,
           scale: 1.18,
           view: 'front',
           pose: 'walk',
@@ -290,8 +297,9 @@ export const storyboard: Storyboard = {
       actors: [
         {
           who: 'protagonist',
-          x: 330,
-          groundY: 1470,
+          x: 300,
+          // standing in FRONT of the desk: raise groundY so head/shoulders are ABOVE desk surface
+          groundY: 1480,
           scale: 1.18,
           view: 'threeQuarterRight',
           pose: 'stand',
@@ -299,6 +307,20 @@ export const storyboard: Storyboard = {
           outfit: 'job_seeker',
           arm: 'idle',
           slumped: true,
+        },
+        {
+          who: 'beneficiary_ceo',
+          x: 760,
+          // SEATED from the first frame: raise groundY so head is clearly ABOVE desk surface
+          // With sit pose (kneelDrop=90), CEO renders at groundY - 90 ≈ 1420
+          // Head at ~1420 - 95 ≈ 1325, which is well above desk-top y=1420
+          groundY: 1510,
+          scale: 1.2,
+          view: 'threeQuarterLeft',
+          pose: 'sit',
+          expression: 'neutral',
+          outfit: 'ceo_executive',
+          arm: 'idle',
         },
       ],
       desk: true,
@@ -321,7 +343,7 @@ export const storyboard: Storyboard = {
         {
           who: 'protagonist',
           x: 300,
-          groundY: 1470,
+          groundY: 1480,
           scale: 1.18,
           view: 'threeQuarterRight',
           pose: 'stand',
@@ -332,7 +354,8 @@ export const storyboard: Storyboard = {
         {
           who: 'beneficiary_ceo',
           x: 760,
-          groundY: 1450,
+          // Now RISING from the seat to standing: raise groundY so standing pose is at same level as Protagonist
+          groundY: 1480,
           scale: 1.2,
           view: 'threeQuarterLeft',
           pose: 'stand',
@@ -359,7 +382,7 @@ export const storyboard: Storyboard = {
         {
           who: 'protagonist',
           x: 330,
-          groundY: 1470,
+          groundY: 1480,
           scale: 1.18,
           view: 'threeQuarterRight',
           pose: 'stand',
@@ -370,7 +393,7 @@ export const storyboard: Storyboard = {
         {
           who: 'beneficiary_ceo',
           x: 740,
-          groundY: 1450,
+          groundY: 1480,
           scale: 1.2,
           view: 'threeQuarterLeft',
           pose: 'stand',
@@ -401,7 +424,7 @@ export const storyboard: Storyboard = {
         {
           who: 'protagonist',
           x: 420,
-          groundY: 1470,
+          groundY: 1480,
           scale: 1.18,
           view: 'threeQuarterRight',
           pose: 'stand',
@@ -412,7 +435,7 @@ export const storyboard: Storyboard = {
         {
           who: 'beneficiary_ceo',
           x: 680,
-          groundY: 1450,
+          groundY: 1480,
           scale: 1.2,
           view: 'threeQuarterLeft',
           pose: 'stand',
@@ -436,25 +459,24 @@ export const storyboard: Storyboard = {
         {
           who: 'protagonist',
           x: 430,
-          groundY: 1500,
+          groundY: 1555,
           scale: 1.22,
           view: 'threeQuarterRight',
           pose: 'stand',
           expression: 'happy',
           outfit: 'job_seeker',
-          arm: 'idle',
+          arm: 'shake_hand',
         },
         {
           who: 'beneficiary_ceo',
           x: 670,
-          groundY: 1494,
+          groundY: 1565,
           scale: 1.26,
           view: 'threeQuarterLeft',
           pose: 'stand',
           expression: 'happy',
           outfit: 'ceo_executive',
-          arm: 'point',
-          pointDir: 'right',
+          arm: 'shake_hand',
         },
       ],
       rain: 0,
@@ -471,7 +493,7 @@ export const storyboard: Storyboard = {
         {
           who: 'protagonist',
           x: 430,
-          groundY: 1500,
+          groundY: 1555,
           scale: 1.22,
           view: 'front',
           pose: 'stand',
@@ -482,7 +504,7 @@ export const storyboard: Storyboard = {
         {
           who: 'beneficiary_ceo',
           x: 670,
-          groundY: 1494,
+          groundY: 1565,
           scale: 1.26,
           view: 'front',
           pose: 'stand',
