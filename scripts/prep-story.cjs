@@ -107,7 +107,65 @@ if (!fs.existsSync(STORY_FILE)) {
 }
 ok(`Story: ${storySlug}`);
 
-/* ── 2. measure the narration ────────────────────────────────────────────── */
+/* ── 2. validate the frozen-engine schema ────────────────────────────────── */
+/**
+ * The engine is FROZEN and every storyboard uses the same schema:
+ *   - every scene has a `layout: 'solo_center' | 'two_shot' | 'desk_interview'`
+ *   - every actor has a `look` object, and NO pixel coordinates
+ *
+ * An old storyboard that still uses `who: 'protagonist'` / `groundY: 1510`
+ * would compile but render garbage. This therefore validates the schema
+ * before anything is written and fails loudly with a migration hint.
+ */
+const VALID_LAYOUTS = ['solo_center', 'two_shot', 'desk_interview'];
+
+const validateSchema = (source) => {
+  const problems = [];
+
+  if (!/layout:\s*'(solo_center|two_shot|desk_interview)'/.test(source)) {
+    problems.push(
+      'no scene declares a `layout: "solo_center" | "two_shot" | "desk_interview"`',
+    );
+  }
+  if (/\bwho:\s*'/.test(source)) {
+    problems.push("scenes still use `who: '...'` — the frozen engine has no `who` field");
+  }
+  if (/\bgroundY:\s*\d/.test(source)) {
+    problems.push(
+      'scenes still hardcode `groundY: <number>` — positions now come from the LAYOUT PRESET',
+    );
+  }
+  if (/\bx:\s*\d/.test(source)) {
+    problems.push(
+      'scenes still hardcode `x: <number>` — positions now come from the LAYOUT PRESET',
+    );
+  }
+  // The `look` may be an inline object OR a reference to a named LOOK const
+  // (the frozen-engine convention: `look: STUDENT_LOOK`).
+  if (!/\blook:\s*\{/.test(source) && !/\blook:\s*[A-Z][A-Za-z0-9_]*\b/.test(source)) {
+    problems.push(
+      'actors have no `look` — use `look: { hairStyle, hairColor, shirtColor, outfit }` ' +
+        'or a named LOOK const',
+    );
+  }
+
+  return problems;
+};
+
+/* ── 3. measure the narration ────────────────────────────────────────────── */
+
+const schemaProblems = validateSchema(fs.readFileSync(STORY_FILE, 'utf8'));
+if (schemaProblems.length > 0) {
+  console.error(`\n❌ Story schema check FAILED for \`${storySlug}\`:`);
+  for (const p of schemaProblems) console.error(`   - ${p}`);
+  console.error(
+    '\nFix: migrate this story to the frozen-engine schema — each scene picks a\n' +
+      'layout preset, each actor declares only its LOOK / POSE / FACING / PROP.\n' +
+      `Valid layouts: ${VALID_LAYOUTS.join(', ')}\n`,
+  );
+  process.exit(1);
+}
+ok('Storyboard matches the frozen-engine schema.');
 
 step('Measuring the narration audio with ffprobe…');
 

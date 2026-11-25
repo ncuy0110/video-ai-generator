@@ -1,6 +1,6 @@
 const fs = require('fs');
 const path = require('path');
-const {loadEnv, requireEnv} = require('./scripts/load-env.cjs');
+const {loadEnv, requireEnv} = require('./load-env.cjs');
 
 loadEnv();
 const key = requireEnv(
@@ -30,8 +30,8 @@ fetch(`https://api.elevenlabs.io/v1/text-to-speech/${VOICE_ID}`, {
     }
     const buf = Buffer.from(await r.arrayBuffer());
     // The narration belongs to its story, not to public/.
-    const slug = process.env.ACTIVE_STORY || 'banh-mi-trong-mua';
-    const out = path.join(__dirname, 'stories', slug, 'voice', 'audio.mp3');
+    const slug = process.env.ACTIVE_STORY || 'ong-tu-giu-mo';
+    const out = path.join(__dirname, '..', 'stories', slug, 'voice', 'audio.mp3');
     fs.mkdirSync(path.dirname(out), {recursive: true});
     fs.writeFileSync(out, buf);
     console.log('WROTE', out, buf.length, 'bytes');

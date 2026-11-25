@@ -9,7 +9,6 @@
  *   node scripts/render-backgrounds.cjs
  */
 
-const {execFileSync} = require('child_process');
 const fs = require('fs');
 const path = require('path');
 const {run} = require('./run-cli.cjs');

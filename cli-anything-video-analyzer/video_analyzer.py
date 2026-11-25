@@ -37,11 +37,25 @@ async def analyze_video_in_gemini(video_path: str, chat_url: str, timeout: int =
         # Try to find Chrome/Edge profile to reuse existing session
         chrome_profile = None
         
-        # Windows Chrome profile paths
-        profiles_to_try = [
-            Path.home() / "AppData/Local/Google/Chrome/User Data/Default",
-            Path.home() / "AppData/Local/Microsoft/Edge/User Data/Default",
-        ]
+        # Chrome/Edge profile paths, per platform — reusing an existing
+        # profile keeps the login session alive.
+        home = Path.home()
+        if sys.platform == "win32":
+            profiles_to_try = [
+                home / "AppData/Local/Google/Chrome/User Data/Default",
+                home / "AppData/Local/Microsoft/Edge/User Data/Default",
+            ]
+        elif sys.platform == "darwin":
+            profiles_to_try = [
+                home / "Library/Application Support/Google/Chrome/Default",
+                home / "Library/Application Support/Microsoft Edge/Default",
+            ]
+        else:  # Linux and other POSIX systems
+            profiles_to_try = [
+                home / ".config/google-chrome/Default",
+                home / ".config/chromium/Default",
+                home / ".config/microsoft-edge/Default",
+            ]
         
         for profile_path in profiles_to_try:
             if profile_path.exists():

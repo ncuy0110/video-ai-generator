@@ -15,7 +15,6 @@
  * specific binary, set REMOTION_BROWSER_EXECUTABLE in the environment.
  */
 
-const {execFileSync} = require('child_process');
 const fs = require('fs');
 const path = require('path');
 const {run} = require('./run-cli.cjs');

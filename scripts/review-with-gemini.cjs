@@ -19,6 +19,7 @@
 const {spawn} = require('child_process');
 const path = require('path');
 const {loadEnv} = require('./load-env.cjs');
+const {quoteForCmd} = require('./run-cli.cjs');
 
 loadEnv();
 
@@ -70,19 +71,25 @@ const videoFullPath = path.resolve(process.cwd(), opts.videoPath);
 
 /**
  * Run the Gemini CLI once and return its raw stdout.
- * The CLI is invoked through `npx` on every platform, so there is no
- * dependency on a Windows-only `gemini.cmd` shim.
+ *
+ * PLATFORM-NEUTRAL: the CLI is invoked through `npx` on every platform, so
+ * there is no dependency on a Windows-only `gemini.cmd` shim. On Linux and
+ * macOS `npx` is spawned directly (no shell); on Windows it goes through
+ * `cmd.exe` with every argument quoted, because Node cannot spawn a `.cmd`
+ * batch file otherwise.
  */
 const runGemini = (prompt) =>
   new Promise((resolve, reject) => {
-    const child = spawn(
-      'npx',
-      ['--yes', '@google/gemini-cli', '-p', '--output-format', 'json', prompt],
-      {
-        stdio: ['ignore', 'pipe', 'pipe'],
-        shell: process.platform === 'win32',
-      },
-    );
+    const args = ['--yes', '@google/gemini-cli', '-p', '--output-format', 'json', prompt];
+    const isWindows = process.platform === 'win32';
+
+    const child = isWindows
+      ? spawn(
+          process.env.ComSpec || 'cmd.exe',
+          ['/d', '/s', '/c', ['npx', ...args].map(quoteForCmd).join(' ')],
+          {stdio: ['ignore', 'pipe', 'pipe']},
+        )
+      : spawn('npx', args, {stdio: ['ignore', 'pipe', 'pipe']});
 
     let stdout = '';
     let stderr = '';

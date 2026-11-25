@@ -1,6 +1,6 @@
 const fs = require('fs');
 const path = require('path');
-const {loadEnv, requireEnv} = require('./scripts/load-env.cjs');
+const {loadEnv, requireEnv} = require('./load-env.cjs');
 
 loadEnv();
 const key = requireEnv(
