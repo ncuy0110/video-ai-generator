@@ -9,7 +9,6 @@ import React from 'react';
  * frames stay stable across renders.
  */
 
-const OUTLINE = '#111111';
 const RED = '#C0392B';
 const STAMP_TEXT = 'TỪ CHỐI';
 
@@ -73,50 +72,3 @@ export const RejectionStamps: React.FC<{
     </div>
   );
 };
-
-/**
- * JobFolder — the CV folder the candidate drags along during the struggle
- * montage. Rendered next to the protagonist's hand.
- */
-export const JobFolder: React.FC<{
-  x?: number;
-  y?: number;
-  scale?: number;
-  rotate?: number;
-  /** 0..1 — how many rejection marks already stamped on it */
-  stamped?: number;
-}> = ({x = 0, y = 0, scale = 1, rotate = 0, stamped = 0}) => (
-  <div
-    style={{
-      position: 'absolute',
-      left: x,
-      top: y,
-      transform: `rotate(${rotate}deg)`,
-      pointerEvents: 'none',
-    }}
-  >
-    <svg width={120 * scale} height={150 * scale} viewBox="0 0 120 150" style={{overflow: 'visible'}}>
-      <rect x={8} y={10} width={104} height={130} rx={6} fill="#D9C7A2" stroke={OUTLINE} strokeWidth={5} />
-      <rect x={20} y={22} width={80} height={106} rx={4} fill="#F3EAD5" stroke={OUTLINE} strokeWidth={3} />
-      <line x1={32} y1={44} x2={88} y2={44} stroke="#9a8b6b" strokeWidth={4} strokeLinecap="round" />
-      <line x1={32} y1={60} x2={80} y2={60} stroke="#b3a68c" strokeWidth={3} strokeLinecap="round" />
-      <line x1={32} y1={74} x2={86} y2={74} stroke="#b3a68c" strokeWidth={3} strokeLinecap="round" />
-      {Array.from({length: Math.min(stamped, 3)}).map((_, i) => (
-        <g key={i} transform={`translate(${18 + i * 26} ${80 + (i % 2) * 14}) rotate(-14)`}>
-          <rect x={0} y={0} width={52} height={20} rx={3} fill="none" stroke={RED} strokeWidth={3.5} opacity={0.85} />
-          <text
-            x={26}
-            y={15}
-            textAnchor="middle"
-            fontSize={11}
-            fontWeight={900}
-            fill={RED}
-            fontFamily="'BeVietnamProLocal', 'Be Vietnam Pro', Montserrat, sans-serif"
-          >
-            TỪ CHỐI
-          </text>
-        </g>
-      ))}
-    </svg>
-  </div>
-);

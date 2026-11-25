@@ -1,7 +1,15 @@
-import type {Storyboard} from '../../src/types/storyboard';
+import type {Storyboard, SceneActor} from '../../src/types/storyboard';
 
 /**
  * NỬA Ổ BÁNH MÌ TRONG MƯA (Half a Banh Mi in the Rain)
+ *
+ * ── FREEZE-ENGINE DATA FILE ─────────────────────────────────────────────────
+ * This file is the ONLY thing that changes when a new episode is produced.
+ * It contains NO pixel coordinates: every scene names one of the 3 canonical
+ * LAYOUT PRESETS (`solo_center`, `two_shot`, `desk_interview`) and every actor
+ * describes only its LOOK, POSE, FACING, PROP and EXPRESSION.
+ *
+ * All geometry lives in `src/components/layouts.ts` + `StickActor.tsx`.
  *
  * Narration audio: 43.68s (public/audio_banh_mi.mp3)
  * Total video: 43.68 + 1.5 = 45.18s -> 1356 frames @30fps
@@ -31,11 +39,49 @@ export const W = 1080;
 export const H = 1920;
 
 /** Exact narration length in seconds, measured with ffprobe. */
-export const AUDIO_DURATION = 43.68;
+export const AUDIO_DURATION = 43.68; // narration length, measured by ffprobe on public/audio_banh_mi.mp3 // narration length, measured by ffprobe on public/audio_banh_mi.mp3 // measured by ffprobe on public/audio_banh_mi_mixed.mp3
 /** Grace tail after the last spoken word. */
 export const TAIL = 1.5;
 /** Total duration in frames — no 15-second dead-air tail. */
 export const TOTAL_DURATION = Math.ceil((AUDIO_DURATION + TAIL) * FPS); // 1356
+
+/* ── the two recurring looks ───────────────────────────────────────────────── */
+
+/** The poor student in the rain — worn hoodie, messy hair, no shoes accent. */
+const STUDENT_LOOK = {
+  hairStyle: 'messy' as const,
+  hairColor: '#1F2428',
+  shirtColor: '#6E8FA8',
+  outfit: 'casual' as const,
+  backpack: true,
+};
+
+/** The same man 10 years later — a job seeker in a plain shirt. */
+const SEEKER_LOOK = {
+  hairStyle: 'short' as const,
+  hairColor: '#23282C',
+  shirtColor: '#B9BFC4',
+  outfit: 'casual' as const,
+};
+
+/** The shivering man in the dark corner — gaunt, grey, older. */
+const VAGRANT_LOOK = {
+  hairStyle: 'parted_gray' as const,
+  hairColor: '#3A3F44',
+  shirtColor: '#5A6068',
+  outfit: 'workwear' as const,
+  ageLines: true,
+};
+
+/** The CEO — navy suit, red tie, silver hair. */
+const CEO_LOOK = {
+  hairStyle: 'parted_gray' as const,
+  hairColor: '#3A3F44',
+  shirtColor: '#E8E4D8',
+  outfit: 'suit' as const,
+  tieColor: '#8E2B2B',
+  ageLines: true,
+};
 
 export const storyboard: Storyboard = {
   fps: FPS,
@@ -54,25 +100,15 @@ export const storyboard: Storyboard = {
       bg: 'rainy_alley_shelter',
       mood: 'night',
       camera: {kind: 'push_in', from: 1.0, to: 1.05},
-      subtitle: '',
+      layout: 'solo_center',
       actors: [
         {
-          who: 'protagonist',
-          x: 420,
-          // groundY raised to 1550 (keeping feet well above subtitle zone at 89%)
-          groundY: 1540,
-          scale: 1.25,
-          view: 'threeQuarterRight',
-          pose: 'walk',
+          look: STUDENT_LOOK,
           expression: 'sad',
-          outfit: 'poor_student',
-          arm: 'hold_umbrella',
+          pose: 'walk',
+          heldProp: 'banh_mi',
         },
-      ],
-      // bánh mì held in the LEFT hand, lying DIAGONALLY (35°). The renderer
-      // anchors it to the real hand position (rig.ts handWorld), so it can
-      // never float above the head or beside the ear.
-      banhMi: {state: 'whole', x: 338, y: 1400, scale: 0.8, rotate: 35},
+      ] as SceneActor[],
       rain: 0.95,
     },
     {
@@ -82,22 +118,15 @@ export const storyboard: Storyboard = {
       bg: 'rainy_alley_shelter',
       mood: 'night',
       camera: {kind: 'push_in', from: 1.05, to: 1.1},
-      subtitle: '',
+      layout: 'solo_center',
       actors: [
         {
-          who: 'protagonist',
-          x: 400,
-          groundY: 1540,
-          scale: 1.25,
-          view: 'front',
-          pose: 'stand',
+          look: STUDENT_LOOK,
           expression: 'sad',
-          outfit: 'poor_student',
-          arm: 'hold_umbrella',
+          pose: 'stand',
+          heldProp: 'banh_mi',
         },
-      ],
-      // bánh mì in left hand, lying diagonally (35°) at waist level.
-      banhMi: {state: 'whole', x: 318, y: 1405, scale: 0.8, rotate: 35},
+      ] as SceneActor[],
       rain: 0.9,
     },
 
@@ -113,33 +142,20 @@ export const storyboard: Storyboard = {
       bg: 'rainy_alley_shelter',
       mood: 'night',
       camera: {kind: 'push_in', from: 1.04, to: 1.1},
-      subtitle: '',
+      layout: 'two_shot',
       actors: [
         {
-          who: 'protagonist',
-          x: 400,
-          groundY: 1540,
-          scale: 1.25,
-          view: 'threeQuarterRight',
-          pose: 'stand',
+          look: STUDENT_LOOK,
           expression: 'surprised',
-          outfit: 'poor_student',
-          arm: 'idle',
+          pose: 'stand',
+          heldProp: 'banh_mi',
         },
         {
-          who: 'beneficiary_ceo',
-          x: 790,
-          groundY: 1540,
-          scale: 1.22,
-          view: 'threeQuarterLeft',
-          pose: 'crouch_shiver',
+          look: VAGRANT_LOOK,
           expression: 'sad',
-          outfit: 'homeless_man',
-          tremble: 2.4,
+          pose: 'crouch',
         },
-      ],
-      // bánh mì in left hand, lying diagonally (35°) at waist level.
-      banhMi: {state: 'whole', x: 318, y: 1400, scale: 0.8, rotate: 35},
+      ] as SceneActor[],
       rain: 0.85,
     },
     {
@@ -149,41 +165,22 @@ export const storyboard: Storyboard = {
       bg: 'rainy_alley_shelter',
       mood: 'night',
       camera: {kind: 'push_in', from: 1.1, to: 1.15},
-      subtitle: '',
+      layout: 'two_shot',
       actors: [
         {
-          who: 'protagonist',
-          x: 500,
-          groundY: 1540,
-          scale: 1.25,
-          view: 'threeQuarterRight',
-          pose: 'stand',
+          look: STUDENT_LOOK,
           expression: 'happy',
-          outfit: 'poor_student',
-          arm: 'offer',
+          pose: 'stand',
+          gesture: 'offer',
+          heldProp: 'banh_mi_half',
         },
         {
-          who: 'beneficiary_ceo',
-          x: 780,
-          groundY: 1540,
-          scale: 1.22,
-          view: 'threeQuarterLeft',
-          pose: 'crouch_shiver',
+          look: VAGRANT_LOOK,
           expression: 'surprised',
-          outfit: 'homeless_man',
-          // reaches out with his LEFT hand toward the protagonist (reach='left')
-          arm: 'offer',
-          tremble: 2.4,
+          pose: 'crouch',
+          gesture: 'offer',
         },
-      ],
-      // bánh mì breaking state — TWO halves separating at the MEETING POINT of
-      // the two outstretched hands. Protagonist right hand (arm='offer' → -70°):
-      //   handX = actor.x + (48 + 88*sin(70°)) * scale = 500 + 124 = 624
-      //   handY = actor.groundY - (95-14+88*cos(70°)) * scale ≈ 1550 - 140 = 1410
-      // CEO left hand: ≈ 780 - 124 = 656.
-      // Meeting point ≈ x 640, y 1405 — the loaf splits exactly there, so
-      // NOTHING floats above the heads.
-      banhMi: {state: 'breaking', x: 640, y: 1400, scale: 1.0, rotate: 35, handAnchor: 'between'},
+      ] as SceneActor[],
       rain: 0.8,
     },
     {
@@ -193,37 +190,22 @@ export const storyboard: Storyboard = {
       bg: 'rainy_alley_shelter',
       mood: 'night',
       camera: {kind: 'push_in', from: 1.15, to: 1.17},
-      subtitle: '',
+      layout: 'two_shot',
       actors: [
         {
-          who: 'protagonist',
-          x: 520,
-          groundY: 1540,
-          scale: 1.25,
-          view: 'threeQuarterRight',
-          pose: 'stand',
+          look: STUDENT_LOOK,
           expression: 'happy',
-          outfit: 'poor_student',
-          arm: 'offer',
+          pose: 'stand',
+          gesture: 'offer',
+          heldProp: 'banh_mi_half',
         },
         {
-          who: 'beneficiary_ceo',
-          x: 780,
-          groundY: 1540,
-          scale: 1.22,
-          view: 'threeQuarterLeft',
-          pose: 'crouch_shiver',
+          look: VAGRANT_LOOK,
           expression: 'cry',
-          outfit: 'homeless_man',
-          // reaches out with his LEFT hand toward the protagonist (reach='left')
-          arm: 'offer',
-          tremble: 1.6,
+          pose: 'crouch',
+          gesture: 'offer',
         },
-      ],
-      // nửa bánh mì được trao — nằm giữa hai bàn tay đang chạm nhau.
-      // Protagonist x=520 right hand ≈ 520+124 = 644; CEO x=780 left hand ≈ 780-124 = 656.
-      // Midpoint ≈ x 650, y ≈ 1395 (chest height between them).
-      banhMi: {state: 'half', x: 648, y: 1395, scale: 0.95, rotate: 35, handAnchor: 'between'},
+      ] as SceneActor[],
       rain: 0.7,
     },
 
@@ -238,9 +220,9 @@ export const storyboard: Storyboard = {
       bg: 'city_struggle_rain',
       mood: 'cool',
       camera: {kind: 'static', from: 1.0, to: 1.0},
-      subtitle: '',
+      layout: 'solo_center',
+      actors: [] as SceneActor[],
       titleCard: '10 năm sau...',
-      actors: [],
       rain: 0.35,
     },
     {
@@ -250,22 +232,15 @@ export const storyboard: Storyboard = {
       bg: 'city_struggle_rain',
       mood: 'cool',
       camera: {kind: 'pan', fromX: -54, toX: 48},
-      subtitle: '',
+      layout: 'solo_center',
       actors: [
         {
-          who: 'protagonist',
-          x: 470,
-          groundY: 1540,
-          scale: 1.25,
-          view: 'threeQuarterRight',
-          pose: 'walk',
+          look: SEEKER_LOOK,
           expression: 'sad',
-          outfit: 'job_seeker',
-          // holds the stamped CV folder in his right hand (chest/waist level)
-          arm: 'hold_item',
-          slumped: true,
+          pose: 'walk',
+          heldProp: 'cv_folder',
         },
-      ],
+      ] as SceneActor[],
       rejectionStamps: true,
       rain: 0.3,
     },
@@ -282,21 +257,14 @@ export const storyboard: Storyboard = {
       bg: 'corp_lobby_exterior',
       mood: 'cool',
       camera: {kind: 'push_in', from: 1.0, to: 1.06},
-      subtitle: '',
+      layout: 'solo_center',
       actors: [
         {
-          who: 'protagonist',
-          x: 460,
-          groundY: 1540,
-          scale: 1.18,
-          view: 'front',
-          pose: 'walk',
+          look: SEEKER_LOOK,
           expression: 'sad',
-          outfit: 'job_seeker',
-          arm: 'idle',
-          slumped: true,
+          pose: 'walk',
         },
-      ],
+      ] as SceneActor[],
       rain: 0,
     },
     {
@@ -306,52 +274,19 @@ export const storyboard: Storyboard = {
       bg: 'ceo_office_interior',
       mood: 'warm',
       camera: {kind: 'push_in', from: 1.0, to: 1.05},
-      subtitle: '',
+      layout: 'desk_interview',
       actors: [
         {
-          who: 'protagonist',
-          x: 310,
-          // GEOMETRY LOCK (25/11/2026 — computed against the real rig):
-          //   head-top = groundY + (headTopY - footY) * scale
-          //            = groundY - 414*1.18 = groundY - 489
-          //   chin     = groundY - 280*1.18 = groundY - 330
-          //   shoulder = groundY - 266*1.18 = groundY - 314
-          // With groundY = 1584:
-          //   head-top ≈ 1095 ✓ (spec: 1080-1120)
-          //   chin     ≈ 1254 ✓ (spec: face fully above y=1320)
-          //   shoulder ≈ 1270 ✓ (spec: collar/tie in 1320-1480 band is
-          //                          rendered by the desk surface below)
-          // The shoes land at y=1584, which is 104px BELOW the desk surface
-          // (1480), so the solid desk front (1480→1920) hides the hips and
-          // legs completely. No stick legs can appear under the desk.
-          groundY: 1584,
-          scale: 1.18,
-          view: 'threeQuarterRight',
-          pose: 'stand',
+          look: SEEKER_LOOK,
           expression: 'sad',
-          outfit: 'job_seeker',
-          arm: 'idle',
-          slumped: true,
+          pose: 'stand',
         },
         {
-          who: 'beneficiary_ceo',
-          x: 770,
-          // SEATED from the very first frame (00:21) — head MUST be visible.
-          //   head-top = groundY + (headTopY + 90 - footY) * scale
-          //            = groundY - 324*1.2 = groundY - 389
-          //   chin     = groundY - 190*1.2 = groundY - 228
-          // With groundY = 1480:
-          //   head-top ≈ 1091 ✓, chin ≈ 1252 ✓ (above 1320)
-          // The shoes land at y=1480 = exactly the desk surface → fully hidden.
-          groundY: 1480,
-          scale: 1.2,
-          view: 'threeQuarterLeft',
-          pose: 'sit',
+          look: CEO_LOOK,
           expression: 'neutral',
-          outfit: 'ceo_executive',
-          arm: 'idle',
+          pose: 'sit',
         },
-      ],
+      ] as SceneActor[],
       desk: true,
       rain: 0,
     },
@@ -367,36 +302,23 @@ export const storyboard: Storyboard = {
       bg: 'ceo_office_interior',
       mood: 'warm',
       camera: {kind: 'push_in', from: 1.04, to: 1.1},
-      subtitle: '',
+      layout: 'desk_interview',
       actors: [
         {
-          who: 'protagonist',
-          x: 310,
-          // head-top ≈ 1584 - 489 = 1095 ✓, chin ≈ 1254 ✓ (above the desk at 1480)
-          groundY: 1584,
-          scale: 1.18,
-          view: 'threeQuarterRight',
-          pose: 'stand',
+          look: SEEKER_LOOK,
           expression: 'surprised',
-          outfit: 'job_seeker',
-          arm: 'idle',
+          pose: 'stand',
         },
         {
-          who: 'beneficiary_ceo',
-          x: 770,
-          // RISING to standing: head-top = groundY - 414*1.2 = groundY - 497.
-          // With groundY = 1580 → head-top ≈ 1083 ✓, chin ≈ 1244 ✓
-          groundY: 1580,
-          scale: 1.2,
-          view: 'threeQuarterLeft',
-          pose: 'stand',
+          look: CEO_LOOK,
           expression: 'happy',
-          outfit: 'ceo_executive',
-          arm: 'offer',
+          // The CEO stands up for this beat.
+          pose: 'stand',
+          gesture: 'offer',
           talk: {from: 0.0, to: 3.13},
         },
-      ],
-      bubble: {text: 'Nửa ổ bánh mì năm đó đã cứu sống tôi.', who: 'beneficiary_ceo'},
+      ] as SceneActor[],
+      bubble: {text: 'Nửa ổ bánh mì năm đó đã cứu sống tôi.', actorIndex: 1},
       flashback: true,
       desk: true,
       rain: 0,
@@ -408,35 +330,23 @@ export const storyboard: Storyboard = {
       bg: 'ceo_office_interior',
       mood: 'warm',
       camera: {kind: 'push_in', from: 1.1, to: 1.14},
-      subtitle: '',
+      layout: 'desk_interview',
       actors: [
         {
-          who: 'protagonist',
-          x: 330,
-          // head-top ≈ 1584 - 489 = 1095 ✓
-          groundY: 1584,
-          scale: 1.18,
-          view: 'threeQuarterRight',
-          pose: 'stand',
+          look: SEEKER_LOOK,
           expression: 'cry',
-          outfit: 'job_seeker',
-          arm: 'hold_item',
+          pose: 'stand',
+          heldProp: 'cv_folder',
         },
         {
-          who: 'beneficiary_ceo',
-          x: 750,
-          // head-top ≈ 1580 - 497 = 1083 ✓
-          groundY: 1580,
-          scale: 1.2,
-          view: 'threeQuarterLeft',
-          pose: 'stand',
+          look: CEO_LOOK,
           expression: 'happy',
-          outfit: 'ceo_executive',
-          arm: 'shake_hand',
+          pose: 'stand',
+          gesture: 'shake',
           talk: {from: 0.53, to: 3.94},
         },
-      ],
-      bubble: {text: 'Hôm nay, tôi muốn trao lại cho anh cả tương lai.', who: 'beneficiary_ceo'},
+      ] as SceneActor[],
+      bubble: {text: 'Hôm nay, tôi muốn trao lại cho anh cả tương lai.', actorIndex: 1},
       desk: true,
       rain: 0,
     },
@@ -452,43 +362,21 @@ export const storyboard: Storyboard = {
       bg: 'ceo_office_interior',
       mood: 'warm',
       camera: {kind: 'pull_out', from: 1.14, to: 1.05},
-      subtitle: '',
+      layout: 'desk_interview',
       actors: [
         {
-          who: 'protagonist',
-          x: 392,
-          // HANDSHAKE GEOMETRY LOCK (25/11/2026 — computed, not guessed):
-          //   right hand (arm='shake_hand', reach='right') lands at
-          //     x = actor.x + (48 + 88*sin(62°)) * scale
-          //       = actor.x + 148.3  → 392 + 148.3 = 540  ✓
-          //   hand y = groundY + (-14 + 88*cos(62°) - 252) * scale
-          //       = 1584 - 265 = 1319  (reaching over the desk)
-          // head-top ≈ 1584 - 489 = 1095 ✓ (above the desk surface 1480)
-          groundY: 1584,
-          scale: 1.18,
-          view: 'threeQuarterRight',
-          pose: 'stand',
+          look: SEEKER_LOOK,
           expression: 'happy',
-          outfit: 'job_seeker',
-          arm: 'shake_hand',
+          pose: 'stand',
+          gesture: 'shake',
         },
         {
-          who: 'beneficiary_ceo',
-          x: 691,
-          //   left hand (reach='left') lands at
-          //     x = actor.x - (48 + 88*sin(62°)) * scale
-          //       = 691 - 150.8 = 540  ✓
-          // Both hands meet at x = 540, y ≈ 1319 — a real handshake.
-          // head-top ≈ 1580 - 497 = 1083 ✓
-          groundY: 1580,
-          scale: 1.2,
-          view: 'threeQuarterLeft',
-          pose: 'stand',
+          look: CEO_LOOK,
           expression: 'happy',
-          outfit: 'ceo_executive',
-          arm: 'shake_hand',
+          pose: 'stand',
+          gesture: 'shake',
         },
-      ],
+      ] as SceneActor[],
       desk: true,
       rain: 0,
     },
@@ -499,34 +387,21 @@ export const storyboard: Storyboard = {
       bg: 'warm_sunrise_city',
       mood: 'warm',
       camera: {kind: 'pull_out', from: 1.12, to: 1.0},
-      subtitle: '',
+      layout: 'two_shot',
       actors: [
         {
-          who: 'protagonist',
-          x: 392,
-          // Same handshake geometry as the previous scene, on the sunrise
-          // backdrop. Shoes at groundY = 1540 → 175px clear above the
-          // subtitle line at y = 1715.
-          groundY: 1540,
-          scale: 1.18,
-          view: 'threeQuarterRight',
-          pose: 'stand',
+          look: SEEKER_LOOK,
           expression: 'happy',
-          outfit: 'job_seeker',
-          arm: 'shake_hand',
+          pose: 'stand',
+          gesture: 'shake',
         },
         {
-          who: 'beneficiary_ceo',
-          x: 691,
-          groundY: 1540,
-          scale: 1.2,
-          view: 'threeQuarterLeft',
-          pose: 'stand',
+          look: CEO_LOOK,
           expression: 'happy',
-          outfit: 'ceo_executive',
-          arm: 'shake_hand',
+          pose: 'stand',
+          gesture: 'shake',
         },
-      ],
+      ] as SceneActor[],
       rain: 0,
     },
     {
@@ -536,31 +411,19 @@ export const storyboard: Storyboard = {
       bg: 'warm_sunrise_city',
       mood: 'warm',
       camera: {kind: 'static', from: 1.0, to: 1.0},
-      subtitle: '',
+      layout: 'two_shot',
       actors: [
         {
-          who: 'protagonist',
-          x: 430,
-          groundY: 1540,
-          scale: 1.18,
-          view: 'front',
-          pose: 'stand',
+          look: SEEKER_LOOK,
           expression: 'happy',
-          outfit: 'job_seeker',
-          arm: 'idle',
+          pose: 'stand',
         },
         {
-          who: 'beneficiary_ceo',
-          x: 650,
-          groundY: 1540,
-          scale: 1.2,
-          view: 'front',
-          pose: 'stand',
+          look: CEO_LOOK,
           expression: 'happy',
-          outfit: 'ceo_executive',
-          arm: 'idle',
+          pose: 'stand',
         },
-      ],
+      ] as SceneActor[],
       rain: 0,
     },
   ],

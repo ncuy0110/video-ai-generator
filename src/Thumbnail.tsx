@@ -1,6 +1,6 @@
 import React from 'react';
 import type {Storyboard} from './types/storyboard';
-import {OngBa} from './components/characters/OngBa';
+import {StickActor} from './components/characters/StickActor';
 
 interface ThumbnailProps {
   storyboard?: Storyboard;
@@ -45,7 +45,7 @@ export const Thumbnail: React.FC<ThumbnailProps> = ({storyboard}) => {
         <rect width="1080" height="1920" fill="url(#bgGradient)" />
       </svg>
 
-      {/* Character */}
+      {/* Character — the frozen StickActor engine */}
       <div
         style={{
           position: 'relative',
@@ -53,7 +53,16 @@ export const Thumbnail: React.FC<ThumbnailProps> = ({storyboard}) => {
           transform: 'scale(1.8)',
         }}
       >
-        <OngBa expression="happy" pose="stand" />
+        <StickActor
+          x={0}
+          groundY={340}
+          scale={1}
+          expression="happy"
+          hairStyle="short"
+          hairColor="#23282C"
+          shirtColor="#8FB4C9"
+          outfit="workwear"
+        />
       </div>
 
       {/* Title */}
@@ -72,7 +81,7 @@ export const Thumbnail: React.FC<ThumbnailProps> = ({storyboard}) => {
           zIndex: 3,
         }}
       >
-        Thợ Sửa Xe Đêm Mưa
+        Nửa Ổ Bánh Mì
       </div>
     </div>
   );

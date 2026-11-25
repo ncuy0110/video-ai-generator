@@ -6,8 +6,13 @@
     "studio": "remotion studio",
     "build": "npx remotion bundle",
     "lint": "tsc --noEmit",
-    "render": "npx remotion render MainVideo out/video.mp4 --overwrite",
-    "render-sheet": "npx remotion render CharacterSheet out/sheet.mp4 --overwrite"
+    "prep": "node scripts/prep-story.cjs",
+    "check:grid": "npx remotion still PreviewGrid out/preview_grid.png --frame=0 --overwrite --browser-executable=\"C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe\" && npx remotion still PreviewGridTint out/preview_grid_tint.png --frame=0 --overwrite --browser-executable=\"C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe\"",
+    "check:geometry": "node scripts/verify-geometry.cjs",
+    "check:sheet": "npx remotion still CharacterSheet out/checks/character_sheet.png --frame=0 --overwrite --browser-executable=\"C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe\"",
+    "render": "npx remotion render MainVideo out/video.mp4 --overwrite --concurrency=50% --browser-executable=\"C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe\"",
+    "render-sheet": "npx remotion render CharacterSheet out/sheet.mp4 --overwrite --concurrency=50% --browser-executable=\"C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe\"",
+    "clean:cache": "node -e \"require('fs').rmSync('node_modules/.cache',{recursive:true,force:true});require('fs').rmSync('node_modules/.remotion-cache',{recursive:true,force:true});console.log('cache cleared')\""
   },
   "dependencies": {
     "@remotion/cli": "4.0.400",

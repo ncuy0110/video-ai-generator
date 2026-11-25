@@ -1,5 +1,4 @@
 import React from 'react';
-import type {BanhMiState} from '../../types/storyboard';
 
 /**
  * BanhMi — the hero prop of "Nửa ổ bánh mì".
@@ -8,13 +7,19 @@ import type {BanhMiState} from '../../types/storyboard';
  * marks, #111111 outline to match the channel's flat-vector aesthetic.
  *
  * STATES:
- *  - 'whole'    : intact loaf (student holds it, 00:03–00:06)
- *  - 'breaking' : split cleanly into two halves with tiny crumb marks (00:09–00:11)
- *  - 'half'     : a single half, ready to be handed over (00:10–00:12)
+ *  - 'whole'    : intact loaf
+ *  - 'breaking' : split cleanly into two halves with tiny crumb marks
+ *  - 'half'     : a single half, ready to be handed over
  *
  * The SVG is authored around the origin so callers can place it with a
  * simple translate + rotate.
+ *
+ * NOTE: the loaf a CHARACTER holds is drawn by `StickActor`'s `heldProp`
+ * (welded to the hand). This component is only for the standalone flashback
+ * vignette, where the halves float in a glowing memory circle.
  */
+
+export type BanhMiState = 'whole' | 'breaking' | 'half';
 
 const CRUST = '#D49A4A';
 const CRUST_DARK = '#A9762F';

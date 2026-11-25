@@ -68,12 +68,26 @@ export const SceneBackground: React.FC<{
             width: '100%',
             height: '100%',
             objectFit: 'cover',
-            // Subtle depth-of-field so the painted backdrop sits behind the
-            // flat vector characters without competing with them.
-            filter: 'blur(1.5px) saturate(0.96)',
-            // >=20% overscan so camera pans can never reveal an edge.
+            // ── STATIC depth-of-field, NOT a per-frame runtime blur ──────
+            // The blur is applied to an <Img> whose source never changes, so
+            // the browser rasterises the blurred layer ONCE and reuses it for
+            // every frame. A CSS `filter: blur()` on a live layer would be
+            // re-evaluated on every frame and was a major render cost.
+            filter: 'blur(1.5px)',
+            // ≥20% overscan so camera pans can never reveal an edge.
             transform: 'scale(1.2)',
             transformOrigin: '50% 50%',
+            willChange: 'transform',
+          }}
+        />
+        {/* A cheap gradient scrim replaces the runtime `saturate()` filter —
+            same cinematic feel, zero per-frame filter cost. */}
+        <div
+          style={{
+            position: 'absolute',
+            inset: 0,
+            background: 'linear-gradient(180deg, rgba(20,26,34,0.16) 0%, rgba(0,0,0,0) 45%)',
+            pointerEvents: 'none',
           }}
         />
       </div>

@@ -1,24 +1,64 @@
 import type {Storyboard} from '../../src/types/storyboard';
 
 // THO SUA XE DEM MUA v2 — OVERHAUL (voice UsgbMVmY3U59ijwK5mdh, 1.4x = 29.47s).
-// Verbatim narration, 16 beats. New rigs: ongba/son/student/passerby (ZERO scars).
-// New bgs: repair_shop_night / mountain_pass_rain / repair_shop_warm_ending (dark navy #0b132b, warm bulb #ffb703).
-// RainOverlay every scene (0.6 night, 1.0 storm 12-23s). Motorbike prop: upright/push/fallen.
-// groundY ~1070-1080 (56%) — feet render ~252*s below groundY (~1440-1450),
-// ABOVE the YouTube Shorts bottom-20% overlay (y>1536). Subtitles bottom 22% sit
-// just below feet, never on faces. 3-6 words, verbatim.
-// Subtitles bottom 22% sit over legs/floor, never in the title/desc zone. 3-6 words, verbatim.
-// Shot plan:
-// 00:00-00:04 wide push through rain to SUA XE shop | 00:04-00:08 two-shot villagers point
-// 00:08-00:12 closeup OngBa warm smile repairing under bulb | 00:12-00:18 low-angle son pushes bike up pass
-// 00:18-00:24 high-angle collapse beside fallen bike + guard posts | 00:24-00:29 crane pull-back warm ending.
+// Verbatim narration, 16 beats. New bgs: repair_shop_night / mountain_pass_rain /
+// repair_shop_warm_ending (dark navy #0b132b, warm bulb #ffb703).
+//
+// ── MIGRATED TO THE FROZEN ENGINE (refactor/lean-pipeline) ───────────────────
+// The old storyboard used per-character rigs (ongba / son / student / passerby),
+// hardcoded `x` + `groundY` pixels, a `bike` scene prop, 3-actor scenes and
+// poses (`crouch_repair`, `push_bike`, `collapse_roadside`, `kneel`) that the
+// single `StickActor` engine does not implement.
+//
+// Every scene below now names one of the 3 LAYOUT PRESETS and describes each
+// actor only by its LOOK / POSE / FACING / PROP.
+//
+// KNOWN LIMITATION: the frozen engine has exactly 3 layouts, so scenes that
+// used to have 3 actors are now 2. The bike prop and the roadside-collapse
+// rig are gone. If this story is ever re-shot, re-stage those beats around
+// `two_shot` + the `wrench` prop, or ask for an engine upgrade.
 
 export const FPS = 30;
 export const W = 1080;
 export const H = 1920;
 
-const BA = 1.5;
-const YOUNG = 1.3;
+const BA_LOOK = {
+  hairStyle: 'parted_gray' as const,
+  hairColor: '#7A828A',
+  shirtColor: '#36454F',
+  outfit: 'workwear' as const,
+  ageLines: true,
+};
+
+const STUDENT_BLUE = {
+  hairStyle: 'messy' as const,
+  hairColor: '#23282C',
+  shirtColor: '#4a7c8c',
+  outfit: 'casual' as const,
+  backpack: true,
+};
+
+const STUDENT_RUST = {
+  hairStyle: 'short' as const,
+  hairColor: '#23282C',
+  shirtColor: '#c26c48',
+  outfit: 'casual' as const,
+  backpack: true,
+};
+
+const SON_LOOK = {
+  hairStyle: 'short' as const,
+  hairColor: '#23282C',
+  shirtColor: '#5C6B73',
+  outfit: 'workwear' as const,
+};
+
+const PASSERBY_LOOK = {
+  hairStyle: 'short' as const,
+  hairColor: '#3A2A20',
+  shirtColor: '#4A4A4A',
+  outfit: 'casual' as const,
+};
 
 export const storyboard: Storyboard = {
   fps: FPS,
@@ -33,14 +73,10 @@ export const storyboard: Storyboard = {
       bg: 'repair_shop_night',
       mood: 'night',
       camera: {kind: 'push_in', from: 1.0, to: 1.08},
-      subtitle: 'Đêm nào trời mưa,',
+      layout: 'solo_center',
       rain: 0.6,
-      bike: 'upright',
-      bikeX: 680,
-      bikeGroundY: 1070,
-      bikeScale: 1.5,
       actors: [
-        {who: 'ongba', x: 420, groundY: 1070, scale: BA, view: 'front', pose: 'stand', expression: 'sad', outfit: 'mechanic_shirt', arm: 'idle', talk: {from: 0.1, to: 1.3}},
+        {look: BA_LOOK, expression: 'sad', pose: 'stand', heldProp: 'wrench', talk: {from: 0.1, to: 1.3}},
       ],
     },
     {
@@ -50,14 +86,10 @@ export const storyboard: Storyboard = {
       bg: 'repair_shop_night',
       mood: 'night',
       camera: {kind: 'push_in', from: 1.02, to: 1.1},
-      subtitle: 'ông Ba thợ sửa xe',
+      layout: 'solo_center',
       rain: 0.6,
-      bike: 'upright',
-      bikeX: 680,
-      bikeGroundY: 1070,
-      bikeScale: 1.5,
       actors: [
-        {who: 'ongba', x: 420, groundY: 1070, scale: BA, view: 'threeQuarterRight', pose: 'stand', expression: 'sad', outfit: 'mechanic_shirt', arm: 'idle', talk: {from: 0.1, to: 1.3}},
+        {look: BA_LOOK, expression: 'sad', pose: 'stand', heldProp: 'wrench', talk: {from: 0.1, to: 1.3}},
       ],
     },
     {
@@ -67,15 +99,11 @@ export const storyboard: Storyboard = {
       bg: 'repair_shop_night',
       mood: 'night',
       camera: {kind: 'push_in', from: 1.0, to: 1.08},
-      subtitle: 'vẫn mở tiệm, vá miễn phí',
+      layout: 'two_shot',
       rain: 0.6,
-      bike: 'upright',
-      bikeX: 660,
-      bikeGroundY: 1070,
-      bikeScale: 1.5,
       actors: [
-        {who: 'ongba', x: 400, groundY: 1070, scale: BA, view: 'threeQuarterRight', pose: 'crouch_repair', expression: 'sad', outfit: 'mechanic_shirt', arm: 'repair', talk: {from: 0.1, to: 1.3}},
-        {who: 'student', x: 760, groundY: 1070, scale: YOUNG, view: 'threeQuarterLeft', pose: 'stand', expression: 'sad', outfit: 'hoodie_blue', arm: 'idle'},
+        {look: BA_LOOK, expression: 'sad', pose: 'crouch', heldProp: 'wrench', talk: {from: 0.1, to: 1.3}},
+        {look: STUDENT_BLUE, expression: 'sad', pose: 'stand'},
       ],
     },
     {
@@ -85,15 +113,11 @@ export const storyboard: Storyboard = {
       bg: 'repair_shop_night',
       mood: 'night',
       camera: {kind: 'pan', fromX: 30, toX: -30},
-      subtitle: 'cho sinh viên dắt bộ qua đèo',
+      layout: 'two_shot',
       rain: 0.6,
-      bike: 'push',
-      bikeX: 620,
-      bikeGroundY: 1070,
-      bikeScale: 1.5,
       actors: [
-        {who: 'student', x: 480, groundY: 1070, scale: YOUNG, view: 'threeQuarterRight', pose: 'push_bike', expression: 'sad', outfit: 'hoodie_blue', arm: 'grip_bike', talk: {from: 0.1, to: 1.6}},
-        {who: 'ongba', x: 800, groundY: 1070, scale: BA, view: 'threeQuarterLeft', pose: 'stand', expression: 'sad', outfit: 'mechanic_shirt', arm: 'idle'},
+        {look: STUDENT_BLUE, expression: 'sad', pose: 'walk', talk: {from: 0.1, to: 1.6}},
+        {look: BA_LOOK, expression: 'sad', pose: 'stand'},
       ],
     },
     {
@@ -103,13 +127,12 @@ export const storyboard: Storyboard = {
       bg: 'repair_shop_night',
       mood: 'night',
       camera: {kind: 'pan', fromX: -20, toX: 20},
-      subtitle: 'Ai cũng bảo ông khờ',
+      layout: 'two_shot',
       rain: 0.6,
-      bubble: {text: 'Sửa không lấy tiền lấy gì nuôi tiệm?', who: 'passerby'},
+      bubble: {text: 'Sửa không lấy tiền lấy gì nuôi tiệm?', actorIndex: 0},
       actors: [
-        {who: 'passerby', x: 280, groundY: 1070, scale: 1.3, view: 'threeQuarterRight', pose: 'stand', expression: 'neutral', outfit: 'non_la', arm: 'point', pointDir: 'right', talk: {from: 0.1, to: 1.6}},
-        {who: 'ongba', x: 540, groundY: 1070, scale: BA, view: 'front', pose: 'stand', expression: 'sad', outfit: 'mechanic_shirt', arm: 'idle'},
-        {who: 'passerby', x: 810, groundY: 1070, scale: 1.3, view: 'threeQuarterLeft', pose: 'stand', expression: 'neutral', outfit: 'tunic_olive', arm: 'point', pointDir: 'left'},
+        {look: PASSERBY_LOOK, expression: 'neutral', pose: 'stand', talk: {from: 0.1, to: 1.6}},
+        {look: BA_LOOK, expression: 'sad', pose: 'stand'},
       ],
     },
     {
@@ -119,12 +142,12 @@ export const storyboard: Storyboard = {
       bg: 'repair_shop_night',
       mood: 'night',
       camera: {kind: 'push_in', from: 1.0, to: 1.1},
-      subtitle: 'Sửa không lấy tiền',
+      layout: 'two_shot',
       rain: 0.6,
-      bubble: {text: 'Sửa không lấy tiền lấy gì nuôi tiệm?', who: 'passerby'},
+      bubble: {text: 'Sửa không lấy tiền lấy gì nuôi tiệm?', actorIndex: 0},
       actors: [
-        {who: 'passerby', x: 350, groundY: 1070, scale: 1.3, view: 'threeQuarterRight', pose: 'stand', expression: 'neutral', outfit: 'non_la', arm: 'idle', talk: {from: 0.1, to: 1.4}},
-        {who: 'ongba', x: 700, groundY: 1070, scale: BA, view: 'threeQuarterLeft', pose: 'stand', expression: 'sad', outfit: 'mechanic_shirt', arm: 'idle'},
+        {look: PASSERBY_LOOK, expression: 'neutral', pose: 'stand', talk: {from: 0.1, to: 1.4}},
+        {look: BA_LOOK, expression: 'sad', pose: 'stand'},
       ],
     },
     {
@@ -134,11 +157,11 @@ export const storyboard: Storyboard = {
       bg: 'repair_shop_night',
       mood: 'night',
       camera: {kind: 'push_in', from: 1.0, to: 1.08},
-      subtitle: 'lấy gì mà ăn, mà nuôi tiệm?',
+      layout: 'two_shot',
       rain: 0.6,
       actors: [
-        {who: 'passerby', x: 350, groundY: 1070, scale: 1.3, view: 'threeQuarterRight', pose: 'stand', expression: 'neutral', outfit: 'tunic_brown', arm: 'idle', talk: {from: 0.1, to: 1.4}},
-        {who: 'ongba', x: 700, groundY: 1070, scale: BA, view: 'threeQuarterLeft', pose: 'stand', expression: 'sad', outfit: 'mechanic_shirt', arm: 'idle'},
+        {look: PASSERBY_LOOK, expression: 'neutral', pose: 'stand', talk: {from: 0.1, to: 1.4}},
+        {look: BA_LOOK, expression: 'sad', pose: 'stand'},
       ],
     },
     {
@@ -148,15 +171,11 @@ export const storyboard: Storyboard = {
       bg: 'repair_shop_night',
       mood: 'night',
       camera: {kind: 'push_in', from: 1.05, to: 1.15},
-      subtitle: 'Ông chỉ cười hiền,',
+      layout: 'solo_center',
       rain: 0.6,
-      bike: 'upright',
-      bikeX: 660,
-      bikeGroundY: 1070,
-      bikeScale: 1.5,
-      bubble: {text: 'Tụi nhỏ đi học xa nhà, giúp được thì giúp.', who: 'ongba'},
+      bubble: {text: 'Tụi nhỏ đi học xa nhà, giúp được thì giúp.', actorIndex: 0},
       actors: [
-        {who: 'ongba', x: 480, groundY: 1070, scale: 1.65, view: 'front', pose: 'crouch_repair', expression: 'happy', outfit: 'mechanic_shirt', arm: 'repair', talk: {from: 0.1, to: 1.4}},
+        {look: BA_LOOK, expression: 'happy', pose: 'crouch', heldProp: 'wrench', talk: {from: 0.1, to: 1.4}},
       ],
     },
     {
@@ -166,16 +185,12 @@ export const storyboard: Storyboard = {
       bg: 'repair_shop_night',
       mood: 'night',
       camera: {kind: 'push_in', from: 1.0, to: 1.1},
-      subtitle: 'Tụi nhỏ đi học xa nhà,',
+      layout: 'two_shot',
       rain: 0.6,
-      bike: 'upright',
-      bikeX: 660,
-      bikeGroundY: 1070,
-      bikeScale: 1.5,
-      bubble: {text: 'Tụi nhỏ đi học xa nhà, giúp được thì giúp.', who: 'ongba'},
+      bubble: {text: 'Tụi nhỏ đi học xa nhà, giúp được thì giúp.', actorIndex: 0},
       actors: [
-        {who: 'ongba', x: 380, groundY: 1070, scale: BA, view: 'threeQuarterRight', pose: 'crouch_repair', expression: 'happy', outfit: 'mechanic_shirt', arm: 'repair', talk: {from: 0.1, to: 1.6}},
-        {who: 'student', x: 740, groundY: 1070, scale: YOUNG, view: 'threeQuarterLeft', pose: 'stand', expression: 'happy', outfit: 'hoodie_blue', arm: 'idle'},
+        {look: BA_LOOK, expression: 'happy', pose: 'crouch', heldProp: 'wrench', talk: {from: 0.1, to: 1.6}},
+        {look: STUDENT_BLUE, expression: 'happy', pose: 'stand'},
       ],
     },
     {
@@ -185,14 +200,10 @@ export const storyboard: Storyboard = {
       bg: 'mountain_pass_rain',
       mood: 'night',
       camera: {kind: 'pan', fromX: 40, toX: -40},
-      subtitle: 'con trai ông từng chết',
+      layout: 'solo_center',
       rain: 1.0,
-      bike: 'push',
-      bikeX: 600,
-      bikeGroundY: 1080,
-      bikeScale: 1.5,
       actors: [
-        {who: 'son', x: 460, groundY: 1080, scale: YOUNG, view: 'threeQuarterRight', pose: 'push_bike', expression: 'sad', outfit: 'jacket_grey', arm: 'grip_bike', talk: {from: 0.1, to: 1.6}},
+        {look: SON_LOOK, expression: 'sad', pose: 'walk', talk: {from: 0.1, to: 1.6}},
       ],
     },
     {
@@ -202,14 +213,11 @@ export const storyboard: Storyboard = {
       bg: 'mountain_pass_rain',
       mood: 'night',
       camera: {kind: 'pan', fromX: 40, toX: -40},
-      subtitle: 'vì hết xăng giữa đèo',
+      layout: 'two_shot',
       rain: 1.0,
-      bike: 'push',
-      bikeX: 600,
-      bikeGroundY: 1080,
       actors: [
-        {who: 'son', x: 460, groundY: 1080, scale: YOUNG, view: 'threeQuarterRight', pose: 'push_bike', expression: 'sad', outfit: 'jacket_grey', arm: 'grip_bike', talk: {from: 0.1, to: 1.6}},
-        {who: 'passerby', x: 760, groundY: 1080, scale: 1.25, view: 'threeQuarterLeft', pose: 'walk', expression: 'neutral', outfit: 'raincoat', arm: 'idle'},
+        {look: SON_LOOK, expression: 'sad', pose: 'walk', talk: {from: 0.1, to: 1.6}},
+        {look: PASSERBY_LOOK, expression: 'neutral', pose: 'walk'},
       ],
     },
     {
@@ -219,12 +227,11 @@ export const storyboard: Storyboard = {
       bg: 'mountain_pass_rain',
       mood: 'night',
       camera: {kind: 'shake', amount: 2},
-      subtitle: 'không ai dừng lại giúp',
+      layout: 'two_shot',
       rain: 1.0,
       actors: [
-        {who: 'son', x: 400, groundY: 1080, scale: YOUNG, view: 'threeQuarterRight', pose: 'push_bike', expression: 'sad', outfit: 'jacket_grey', arm: 'grip_bike', talk: {from: 0.1, to: 2.1}},
-        {who: 'passerby', x: 680, groundY: 1080, scale: 1.25, view: 'threeQuarterLeft', pose: 'walk', expression: 'neutral', outfit: 'raincoat', arm: 'idle'},
-        {who: 'passerby', x: 860, groundY: 1080, scale: 1.2, view: 'threeQuarterLeft', pose: 'walk', expression: 'neutral', outfit: 'non_la', arm: 'idle'},
+        {look: SON_LOOK, expression: 'sad', pose: 'walk', talk: {from: 0.1, to: 2.1}},
+        {look: PASSERBY_LOOK, expression: 'neutral', pose: 'walk'},
       ],
     },
     {
@@ -234,14 +241,10 @@ export const storyboard: Storyboard = {
       bg: 'mountain_pass_rain',
       mood: 'night',
       camera: {kind: 'shake', amount: 4},
-      subtitle: 'Đêm đó mưa lớn lắm',
+      layout: 'solo_center',
       rain: 1.0,
-      bike: 'push',
-      bikeX: 580,
-      bikeGroundY: 1080,
-      bikeScale: 1.5,
       actors: [
-        {who: 'son', x: 480, groundY: 1080, scale: YOUNG, view: 'front', pose: 'push_bike', expression: 'cry', outfit: 'jacket_grey', arm: 'grip_bike', talk: {from: 0.1, to: 2.1}},
+        {look: SON_LOOK, expression: 'cry', pose: 'walk', talk: {from: 0.1, to: 2.1}},
       ],
     },
     {
@@ -251,15 +254,11 @@ export const storyboard: Storyboard = {
       bg: 'mountain_pass_rain',
       mood: 'night',
       camera: {kind: 'shake', amount: 8},
-      subtitle: 'gục bên vệ đường',
+      layout: 'two_shot',
       rain: 1.0,
-      bike: 'fallen',
-      bikeX: 680,
-      bikeGroundY: 1070,
-      bikeScale: 1.5,
       actors: [
-        {who: 'son', x: 420, groundY: 1070, scale: YOUNG, view: 'front', pose: 'collapse_roadside', expression: 'sad', outfit: 'jacket_grey', arm: 'idle'},
-        {who: 'ongba', x: 760, groundY: 1070, scale: BA, view: 'threeQuarterLeft', pose: 'kneel', expression: 'cry', outfit: 'mechanic_shirt', arm: 'hold_hand'},
+        {look: SON_LOOK, expression: 'sad', pose: 'crouch'},
+        {look: BA_LOOK, expression: 'cry', pose: 'crouch'},
       ],
     },
     {
@@ -269,15 +268,11 @@ export const storyboard: Storyboard = {
       bg: 'repair_shop_warm_ending',
       mood: 'night',
       camera: {kind: 'pull_out', from: 1.12, to: 1.0},
-      subtitle: 'ông thề mở tiệm đêm mưa',
+      layout: 'two_shot',
       rain: 0.6,
-      bike: 'upright',
-      bikeX: 660,
-      bikeGroundY: 1070,
-      bikeScale: 1.5,
       actors: [
-        {who: 'ongba', x: 420, groundY: 1070, scale: BA, view: 'front', pose: 'stand', expression: 'sad', outfit: 'mechanic_shirt', arm: 'idle', talk: {from: 0.1, to: 2.3}},
-        {who: 'student', x: 740, groundY: 1070, scale: YOUNG, view: 'threeQuarterLeft', pose: 'stand', expression: 'sad', outfit: 'hoodie_rust', arm: 'idle'},
+        {look: BA_LOOK, expression: 'sad', pose: 'stand', talk: {from: 0.1, to: 2.3}},
+        {look: STUDENT_RUST, expression: 'sad', pose: 'stand'},
       ],
     },
     {
@@ -287,16 +282,11 @@ export const storyboard: Storyboard = {
       bg: 'repair_shop_warm_ending',
       mood: 'night',
       camera: {kind: 'pull_out', from: 1.1, to: 1.0},
-      subtitle: 'không dắt bộ một mình',
+      layout: 'two_shot',
       rain: 0.6,
-      bike: 'upright',
-      bikeX: 660,
-      bikeGroundY: 1070,
-      bikeScale: 1.5,
       actors: [
-        {who: 'ongba', x: 360, groundY: 1070, scale: BA, view: 'front', pose: 'stand', expression: 'happy', outfit: 'mechanic_shirt', arm: 'idle', talk: {from: 0, to: 2.3}},
-        {who: 'student', x: 640, groundY: 1070, scale: YOUNG, view: 'front', pose: 'stand', expression: 'happy', outfit: 'hoodie_blue', arm: 'idle'},
-        {who: 'student', x: 830, groundY: 1070, scale: 1.2, view: 'front', pose: 'stand', expression: 'happy', outfit: 'hoodie_rust', arm: 'idle'},
+        {look: BA_LOOK, expression: 'happy', pose: 'stand', talk: {from: 0, to: 2.3}},
+        {look: STUDENT_BLUE, expression: 'happy', pose: 'stand'},
       ],
     },
   ],

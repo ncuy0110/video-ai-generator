@@ -1,5 +1,17 @@
 // Strict data contracts for the data-driven Remotion storyboard.
-// No timing is hardcoded in rendering components — everything comes from src/data/storyboard.ts.
+//
+// ── FREEZE-ENGINE ARCHITECTURE (refactor/lean-pipeline) ─────────────────────
+// `src/components/` is FROZEN INFRASTRUCTURE. A new story is produced by
+// editing DATA ONLY: `src/data/storyboard.ts`, `src/data/subtitles.ts`,
+// `public/backgrounds/*.png` and the audio files.
+//
+// The storyboard NEVER contains pixel coordinates. It names one of the 3
+// canonical LAYOUTS and describes each actor with a small, closed set of
+// look/pose/prop options. All geometry lives in `src/components/layouts.ts`
+// and `src/components/characters/StickActor.tsx`.
+//
+// No timing is hardcoded in rendering components — everything comes from
+// src/data/storyboard.ts.
 
 export type Expression =
   | 'neutral'
@@ -9,54 +21,18 @@ export type Expression =
   | 'surprised'
   | 'angry';
 
-export type Pose =
-  | 'stand'
-  | 'walk'
-  | 'kneel'
-  | 'sit'
-  | 'lie'
-  | 'lie_in_bed'
-  | 'crouch_repair'
-  | 'push_bike'
-  | 'collapse_roadside'
-  /** hunching over, knees drawn up — used for the shivering man in the dark corner */
-  | 'crouch_shiver';
+/* ── the 3 canonical stagings ─────────────────────────────────────────────── */
 
-export type SoldierOutfit = 'soldier' | 'civilian' | 'elder_civilian';
-export type MotherOutfit = 'ao_ba_ba' | 'ill';
-export type VillagerOutfit = 'non_la' | 'elder_beard';
-export type ComradeOutfit = 'soldier';
-// Tho-sua-xe story-specific outfits (plain strings, resolved in CharacterRenderer)
-export type OngBaOutfit = 'mechanic_shirt';
-export type StudentOutfit = 'hoodie_blue' | 'hoodie_rust' | 'shirt_white';
-export type SonOutfit = 'jacket_grey';
-export type PasserbyOutfit = 'non_la' | 'raincoat' | 'tunic_olive' | 'tunic_brown';
+export type LayoutName = 'solo_center' | 'two_shot' | 'desk_interview';
 
-/** Banh Mi story — protagonist outfit across the 10-year time skip. */
-export type ProtagonistOutfit = 'poor_student' | 'job_seeker';
+/* ── the closed vocabulary of a character ─────────────────────────────────── */
 
-/** Banh Mi story — the man in the corner who later turns out to be the CEO. */
-export type BeneficiaryCEOOutfit = 'homeless_man' | 'ceo_executive';
-
-export type View = 'front' | 'side' | 'back' | 'threeQuarterLeft' | 'threeQuarterRight';
-
-export type ArmAction =
-  | 'idle'
-  | 'knock_door'
-  | 'hug'
-  | 'hold_hand'
-  | 'point'
-  | 'carry_plow'
-  | 'repair'
-  | 'grip_bike'
-  /** arm extended forward, offering/handing something over */
-  | 'offer'
-  /** arm raised for a handshake */
-  | 'shake_hand'
-  /** both hands forward holding an item close to the chest */
-  | 'hold_item'
-  /** holding an umbrella (right arm raised holding umbrella handle) */
-  | 'hold_umbrella';
+export type StickHairStyle = 'short' | 'bun' | 'messy' | 'parted_gray';
+export type StickOutfit = 'casual' | 'suit' | 'workwear' | 'ao_ba_ba';
+export type StickPose = 'stand' | 'walk' | 'sit' | 'crouch';
+export type StickFacing = 'left' | 'right';
+export type StickProp = 'none' | 'banh_mi' | 'banh_mi_half' | 'cv_folder' | 'wrench';
+export type StickGesture = 'idle' | 'offer' | 'shake';
 
 export type BgKind =
   | 'courtyard'
@@ -79,62 +55,6 @@ export type BgKind =
   | 'ceo_office_interior'
   | 'warm_sunrise_city';
 
-export interface ActorPlacement {
-  who:
-    | 'soldier'
-    | 'mother'
-    | 'villager'
-    | 'comrade'
-    | 'ongba'
-    | 'son'
-    | 'student'
-    | 'passerby'
-    | 'protagonist'
-    | 'beneficiary_ceo';
-  /** horizontal anchor in 0..1080 */
-  x: number;
-  /** strict ground baseline in 0..1920 — every standing/walk/kneel rig locks to this */
-  groundY: number;
-  /** consistent per-scene scale, never jump mid-scene */
-  scale: number;
-  view?: View;
-  pose?: Pose;
-  expression?: Expression;
-  outfit?: string;
-  arm?: ArmAction;
-  /** for point action: which way to point (villagers mirror inward) */
-  pointDir?: 'left' | 'right';
-  /** per-scene speech window in seconds (lip-sync open/close) */
-  talk?: {from: number; to: number};
-  /** rain intensity override 0..1 */
-  rain?: number;
-  /** subtle horizontal tremor amplitude in px (shivering) */
-  tremble?: number;
-  /** slump the head/shoulders forward (exhaustion) */
-  slumped?: boolean;
-}
-
-/** Hero prop: the bánh mì that starts the whole story. */
-export type BanhMiState = 'whole' | 'breaking' | 'half';
-
-export interface BanhMiPlacement {
-  state: BanhMiState;
-  /** horizontal anchor in 0..1080 */
-  x: number;
-  /** vertical anchor in 0..1920 */
-  y: number;
-  /** uniform scale multiplier */
-  scale?: number;
-  /** rotation in degrees */
-  rotate?: number;
-  /**
-   * How the loaf is anchored:
-   *  - undefined / true → the holder's own LEFT hand (handWorld)
-   *  - 'between'        → the MIDPOINT of two characters' reaching hands
-   */
-  handAnchor?: boolean | 'between';
-}
-
 export type CameraMove =
   | {kind: 'push_in'; from: number; to: number}
   | {kind: 'pull_out'; from: number; to: number}
@@ -142,6 +62,46 @@ export type CameraMove =
   | {kind: 'shake'; amount: number}
   /** locked-off shot — still gets the subtle handheld micro-motion */
   | {kind: 'static'; from: number; to: number};
+
+/**
+ * How a character LOOKS. Purely cosmetic — never affects geometry.
+ * These are the only wardrobe options the frozen engine understands.
+ */
+export interface ActorLook {
+  hairStyle: StickHairStyle;
+  hairColor: string;
+  shirtColor: string;
+  outfit: StickOutfit;
+  /** necktie colour — only used when `outfit` is 'suit' */
+  tieColor?: string;
+  /** visible backpack straps */
+  backpack?: boolean;
+  /** forehead / cheek wrinkle lines (older character) */
+  ageLines?: boolean;
+}
+
+/**
+ * One actor in a scene.
+ *
+ * POSITION IS NEVER WRITTEN HERE — it comes from the scene's `layout`.
+ * The actor may only override the *pose/facing/scale* slots of the preset
+ * (e.g. the CEO stands up for the handshake beat).
+ */
+export interface SceneActor {
+  look: ActorLook;
+  expression?: Expression;
+  pose?: StickPose;
+  /** override the preset's facing (which hand reaches out) */
+  facing?: StickFacing;
+  /** a prop welded to the active hand — never a separate scene prop */
+  heldProp?: StickProp;
+  /** 'offer' = arm extended toward the partner, 'shake' = handshake */
+  gesture?: StickGesture;
+  /** uniform scale override */
+  scale?: number;
+  /** per-scene speech window in seconds (lip-sync open/close) */
+  talk?: {from: number; to: number};
+}
 
 export interface Scene {
   id: string;
@@ -151,23 +111,16 @@ export interface Scene {
   bg: BgKind;
   /** warm indoor vs cool outdoor grade */
   mood?: 'warm' | 'cool' | 'night';
-  actors: ActorPlacement[];
+  /** THE 3 canonical stagings — pick one, never hand-place pixels */
+  layout: LayoutName;
+  /** the actors in this scene, matched 1:1 with the layout's actor slots */
+  actors: SceneActor[];
   camera: CameraMove;
-  /** sanitized 1-line subtitle, 3–6 words (subtitles.ts is the timing source of truth) */
-  subtitle: string;
-  /** optional direct speech bubble above speaker */
-  bubble?: {text: string; who: ActorPlacement['who']};
+  /** optional direct speech bubble above the actor at `actorIndex` */
+  bubble?: {text: string; actorIndex: number};
   /** rain intensity 0..1 (default 0.5 night rain, 1.0 storm) */
   rain?: number;
-  /** show motorbike prop: upright | fallen | push */
-  bike?: 'upright' | 'fallen' | 'push';
-  bikeX?: number;
-  bikeGroundY?: number;
-  /** per-scene bike scale multiplier (default 1.0) */
-  bikeScale?: number;
-  /** hero bánh mì prop */
-  banhMi?: BanhMiPlacement;
-  /** render the executive desk foreground (CEO office scenes) */
+  /** override the layout's desk foreground (default: the layout decides) */
   desk?: boolean;
   /** render floating red "TỪ CHỐI" rejection stamps (struggle montage) */
   rejectionStamps?: boolean;

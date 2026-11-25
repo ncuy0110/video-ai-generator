@@ -1,16 +1,32 @@
 import type {Storyboard} from '../../src/types/storyboard';
 
 // LOI NHAN GUI VO — Story 1 (voice TSQmL8GUTyX83rgaewuP, duration ~50.944s)
-// PLACEHOLDER: This storyboard will be populated with full scene data.
-// For now, it serves as a boilerplate template to maintain structure.
+// PLACEHOLDER: This storyboard is a boilerplate template to maintain structure.
 // TODO: Reconstruct from video analysis or archived project files.
+//
+// ── FROZEN-ENGINE SCHEMA ────────────────────────────────────────────────────
+// Every scene names one of the 3 LAYOUT PRESETS. No pixel coordinates.
+// To fill this story in, replace each scene with real beats, keeping the
+// `layout` field and the `look` blocks.
 
 export const FPS = 30;
 export const W = 1080;
 export const H = 1920;
 
-const SOLDIER = 1.5;
-const MOTHER = 1.25;
+const SOLDIER_LOOK = {
+  hairStyle: 'short' as const,
+  hairColor: '#23282C',
+  shirtColor: '#6B7745',
+  outfit: 'workwear' as const,
+};
+
+const MOTHER_LOOK = {
+  hairStyle: 'bun' as const,
+  hairColor: '#B8BDC2',
+  shirtColor: '#b9a68e',
+  outfit: 'ao_ba_ba' as const,
+  ageLines: true,
+};
 
 export const storyboard: Storyboard = {
   fps: FPS,
@@ -21,8 +37,6 @@ export const storyboard: Storyboard = {
     // PLACEHOLDER SCENE STRUCTURE
     // Story beats: soldier returns after war, mother doesn't recognize him at first,
     // village gossips that he's an impostor, hug scene, confession on deathbed, reveal.
-    // 
-    // Replace this with actual scene data from archived project files.
     {
       id: 's00-placeholder',
       start: 0,
@@ -30,10 +44,10 @@ export const storyboard: Storyboard = {
       bg: 'courtyard',
       mood: 'warm',
       camera: {kind: 'push_in', from: 1.0, to: 1.1},
-      subtitle: 'Placeholder scene',
+      layout: 'two_shot',
       actors: [
-        {who: 'soldier', x: 540, groundY: 1450, scale: SOLDIER, view: 'front', pose: 'stand', expression: 'sad'},
-        {who: 'mother', x: 400, groundY: 1450, scale: MOTHER, view: 'front', pose: 'stand', expression: 'neutral'},
+        {look: SOLDIER_LOOK, expression: 'sad', pose: 'stand'},
+        {look: MOTHER_LOOK, expression: 'neutral', pose: 'stand'},
       ],
     },
   ],
