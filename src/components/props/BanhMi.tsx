@@ -27,13 +27,15 @@ export const BanhMi: React.FC<{
   breakProgress?: number;
   /** uniform scale */
   scale?: number;
-}> = ({state = 'whole', breakProgress = 1, scale = 1}) => {
+  /** rotation in degrees — default 35° so the loaf lies DIAGONALLY, never vertical like a stick */
+  rotate?: number;
+}> = ({state = 'whole', breakProgress = 1, scale = 1, rotate = 35}) => {
   const s = scale;
   const gap = state === 'breaking' ? 6 + 14 * breakProgress : 0;
 
   if (state === 'half') {
     return (
-      <g transform={`scale(${s})`}>
+      <g transform={`scale(${s}) rotate(${rotate})`}>
         <HalfLoaf offset={0} />
       </g>
     );
@@ -41,7 +43,7 @@ export const BanhMi: React.FC<{
 
   if (state === 'breaking') {
     return (
-      <g transform={`scale(${s})`}>
+      <g transform={`scale(${s}) rotate(${rotate})`}>
         <HalfLoaf offset={-gap} />
         <HalfLoaf offset={gap} />
         {/* tiny crumb marks falling from the split */}
@@ -58,7 +60,7 @@ export const BanhMi: React.FC<{
   }
 
   return (
-    <g transform={`scale(${s})`}>
+    <g transform={`scale(${s}) rotate(${rotate})`}>
       <HalfLoaf offset={0} />
       <HalfLoaf offset={0} mirror />
     </g>
@@ -68,20 +70,24 @@ export const BanhMi: React.FC<{
 /**
  * One half of the loaf, drawn around the origin.
  * `mirror` flips it so two halves form a complete baguette.
+ *
+ * GEOMETRY: the baguette body is a 112-long × 26-tall capsule running along
+ * the X axis (horizontal). The parent group applies `rotate(35)` so the loaf
+ * reads as a loaf lying diagonally in the hand — NEVER a vertical stick.
  */
 const HalfLoaf: React.FC<{offset: number; mirror?: boolean}> = ({offset, mirror}) => {
   const body = (
     <>
       {/* crust */}
-      <rect x={-13} y={-56} width={26} height={112} rx={13} fill={CRUST} stroke={OUTLINE} strokeWidth={4} />
+      <rect x={-56} y={-13} width={112} height={26} rx={13} fill={CRUST} stroke={OUTLINE} strokeWidth={4} />
       {/* inner crumb face (the cut side) */}
-      <path d="M 13 -50 Q 21 0 13 50 Q 6 0 13 -50 Z" fill={CRUMB} opacity={0.95} />
+      <path d="M 50 -13 Q 58 0 50 13 Q 43 0 50 -13 Z" fill={CRUMB} opacity={0.95} />
       {/* diagonal score marks */}
-      {[-30, -8, 14].map((y) => (
-        <line key={y} x1={-10} y1={y} x2={2} y2={y + 14} stroke={CRUST_DARK} strokeWidth={3.5} strokeLinecap="round" />
+      {[-30, -8, 14].map((x) => (
+        <line key={x} x1={x} y1={-10} x2={x + 14} y2={2} stroke={CRUST_DARK} strokeWidth={3.5} strokeLinecap="round" />
       ))}
       {/* bottom cut face */}
-      <path d="M -13 56 Q 0 62 13 56 Q 0 50 -13 56 Z" fill={CRUMB} opacity={0.9} />
+      <path d="M -56 13 Q 0 19 56 13 Q 0 7 -56 13 Z" fill={CRUMB} opacity={0.9} />
     </>
   );
 

@@ -29,7 +29,13 @@ export const Subtitles: React.FC = () => {
     <div
       style={{
         position: 'absolute',
-        top: '89%',
+        // SUBTITLE SAFE ZONE LOCK (25/11/2026):
+        //   top = 1715px = 89.3% of the 1920px frame height.
+        //   Characters stand on groundY = 1540 in every outdoor scene, so
+        //   there is a 175px clear gap between the shoes and this text line.
+        //   In the CEO office (00:21-00:36) the text sits on the solid brown
+        //   desk front, never over a face or the CV sheet.
+        top: 1715,
         left: 0,
         width: '100%',
         display: 'flex',

@@ -54,7 +54,9 @@ export type ArmAction =
   /** arm raised for a handshake */
   | 'shake_hand'
   /** both hands forward holding an item close to the chest */
-  | 'hold_item';
+  | 'hold_item'
+  /** holding an umbrella (right arm raised holding umbrella handle) */
+  | 'hold_umbrella';
 
 export type BgKind =
   | 'courtyard'
@@ -125,6 +127,12 @@ export interface BanhMiPlacement {
   scale?: number;
   /** rotation in degrees */
   rotate?: number;
+  /**
+   * How the loaf is anchored:
+   *  - undefined / true → the holder's own LEFT hand (handWorld)
+   *  - 'between'        → the MIDPOINT of two characters' reaching hands
+   */
+  handAnchor?: boolean | 'between';
 }
 
 export type CameraMove =

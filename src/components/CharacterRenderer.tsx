@@ -11,6 +11,7 @@ import {Passerby} from './characters/Passerby';
 import {Protagonist} from './characters/Protagonist';
 import {BeneficiaryCEO} from './characters/BeneficiaryCEO';
 import {OUTLINE, SKIN} from './characters/Face';
+import {RIG} from './characters/rig';
 import type {ProtagonistOutfit, BeneficiaryCEOOutfit} from '../types/storyboard';
 
 // Maps storyboard actor -> SVG rig, locked to groundY + scale.
@@ -152,10 +153,19 @@ export const CharacterRenderer: React.FC<{
   const isLying = actor.pose === 'lie_in_bed' || actor.pose === 'lie' || actor.pose === 'collapse_roadside';
   const boxW = (isLying ? 420 : 300) * actor.scale;
   const boxH = (isLying ? 340 : 340) * actor.scale;
-  // Grounding (proven v2 formula): top = groundY - boxH + 20*s (stand/walk),
-  // lie/collapse top = groundY - boxH + 110*s. Feet render ~252*s below groundY
-  // via overflow, so groundY ~1080 keeps feet ~1458 above the title overlay (y>1536).
+  // GROUNDING CONTRACT (25/11/2026 — rewritten):
+  // `groundY` IS the shoe baseline, in absolute frame pixels. The rig draws
+  // its shoes at local y = RIG.footY (252), so the SVG's local y=0 must sit
+  // at frame y = groundY - RIG.footY * scale.
   //
+  // Previously the div was placed at `groundY - boxH + 20*scale`, which put
+  // local y=0 at frame `groundY - 320*scale` and therefore dropped the shoes
+  // at `groundY - 68*scale` — i.e. ~85px ABOVE the requested ground line.
+  // The old comment claiming "feet render 252*s below groundY" was wrong for
+  // that formula.
+  //
+  // Now:  div top = groundY - RIG.footY*scale  →  shoes land exactly on groundY.
+  const standTop = actor.groundY - RIG.footY * actor.scale;
   // Contact shadow: a soft ellipse ON the ground line, drawn UNDER the rig so
   // the character never looks like it is floating in mid-air.
   const shadowY = actor.groundY + 6 * actor.scale;
@@ -227,7 +237,7 @@ export const CharacterRenderer: React.FC<{
       style={{
         position: 'absolute',
         left: actor.x - boxW / 2,
-        top: isLying ? actor.groundY - 334 * actor.scale : actor.groundY - boxH + 20 * actor.scale,
+        top: isLying ? actor.groundY - 334 * actor.scale : standTop,
         width: boxW,
         height: boxH,
       }}

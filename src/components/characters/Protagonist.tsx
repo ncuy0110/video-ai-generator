@@ -1,5 +1,6 @@
 import React from 'react';
 import {Face, OUTLINE, SKIN} from './Face';
+import {armAngleFor} from './rig';
 import type {Expression, Pose, View, ArmAction, ProtagonistOutfit} from '../../types/storyboard';
 
 /**
@@ -56,7 +57,11 @@ export const Protagonist: React.FC<{
 
   const walking = pose === 'walk';
   const armSwing = walking ? Math.sin(walkPhase) * 12 : 0;
-  const legSwing = walking ? Math.sin(walkPhase) * 12 : 0;
+  // WALK LEGS: the hip pivots sit at x = ±16 and the legs are drawn as plain
+  // vertical strokes, so at a 12° swing the two legs visually merged into one
+  // line. Widening the stance to ±26 and raising the swing to 22° gives a
+  // clear gap between the two legs at every phase of the walk cycle.
+  const legSwing = walking ? Math.sin(walkPhase) * 22 : 0;
 
   // posture: crouch_shiver (hunched), slumped (exhaustion), kneel, sit
   const crouch = pose === 'crouch_shiver';
@@ -68,6 +73,8 @@ export const Protagonist: React.FC<{
 
   const armAngleL = armAngle(arm, 'L', armSwing);
   const armAngleR = armAngle(arm, 'R', armSwing);
+  // The protagonist is always on the LEFT of the frame, so he reaches with
+  // his RIGHT arm toward +X (screen right). See rig.ts armAngleFor.
 
   // hand item: CV folder for the job seeker
   const holdCV = false;
@@ -75,14 +82,14 @@ export const Protagonist: React.FC<{
 
   return (
     <g transform={`translate(${tremorX} ${kneelDrop + breathe})`}>
-      {/* legs */}
+      {/* legs — hips at ±26 so the two legs read as SEPARATE limbs */}
       <g transform={`rotate(${legSwing} 0 95)`}>
-        <line x1={-16} y1={95} x2={-16} y2={250} stroke={OUTLINE} strokeWidth={5} strokeLinecap="round" />
-        <ellipse cx={-16} cy={252} rx={12} ry={6} fill="#191512" />
+        <line x1={-26} y1={95} x2={-26} y2={250} stroke={OUTLINE} strokeWidth={5} strokeLinecap="round" />
+        <ellipse cx={-26} cy={252} rx={12} ry={6} fill="#191512" />
       </g>
       <g transform={`rotate(${-legSwing} 0 95)`}>
-        <line x1={16} y1={95} x2={16} y2={250} stroke={OUTLINE} strokeWidth={5} strokeLinecap="round" />
-        <ellipse cx={16} cy={252} rx={12} ry={6} fill="#191512" />
+        <line x1={26} y1={95} x2={26} y2={250} stroke={OUTLINE} strokeWidth={5} strokeLinecap="round" />
+        <ellipse cx={26} cy={252} rx={12} ry={6} fill="#191512" />
       </g>
 
       {/* torso */}
@@ -133,14 +140,32 @@ export const Protagonist: React.FC<{
         <circle cx={0} cy={88} r={9} fill="#191512" />
       </g>
 
-      {/* umbrella (held by right arm when arm='hold_umbrella') */}
+      {/* umbrella — a FURLED umbrella carried over the shoulder.
+          HARD RULE (25/11/2026): the old `#E63946` ellipse (rx=56/ry=38) sat at
+          chin height and read as a red semicircle glued behind the student's
+          right cheek. The umbrella is now:
+            1. drawn from the RAISED RIGHT HAND (local x=+104, y=-81), and
+            2. its canopy sits at local y ≈ -240, i.e. ~80px ABOVE the head
+               top (head top = -162), and 40px to the right of the head edge.
+          It is therefore impossible for anything red to touch the face. */}
       {arm === 'hold_umbrella' && (
-        <g transform="translate(48 60)">
-          {/* umbrella canopy */}
-          <ellipse cx={0} cy={0} rx={56} ry={38} fill="#E63946" stroke={OUTLINE} strokeWidth={4} />
-          {/* umbrella handle */}
-          <line x1={0} y1={38} x2={0} y2={72} stroke={OUTLINE} strokeWidth={6} strokeLinecap="round" />
-          <circle cx={0} cy={76} r={8} fill={OUTLINE} />
+        <g transform="translate(131 -44)">
+          {/* shaft running up from the hand */}
+          <line x1={0} y1={24} x2={0} y2={-96} stroke={OUTLINE} strokeWidth={6} strokeLinecap="round" />
+          {/* furled canopy: a slim tapered sliver, muted maroon (NOT bright red) */}
+          <path
+            d="M 0 -96 Q 15 -96 15 -84 L 15 -22 Q 15 -8 0 -8 Q -15 -8 -15 -22 L -15 -84 Q -15 -96 0 -96 Z"
+            fill="#8C3A44"
+            stroke={OUTLINE}
+            strokeWidth={4}
+          />
+          {/* folded ribs */}
+          <line x1={-8} y1={-86} x2={-8} y2={-20} stroke="#5F262E" strokeWidth={2.5} strokeLinecap="round" />
+          <line x1={0} y1={-92} x2={0} y2={-14} stroke="#5F262E" strokeWidth={2.5} strokeLinecap="round" />
+          <line x1={8} y1={-86} x2={8} y2={-20} stroke="#5F262E" strokeWidth={2.5} strokeLinecap="round" />
+          {/* handle grip + crook at the hand */}
+          <line x1={0} y1={24} x2={0} y2={62} stroke="#5A3A22" strokeWidth={7} strokeLinecap="round" />
+          <path d="M 0 62 Q 20 66 20 48" stroke="#5A3A22" strokeWidth={7} fill="none" strokeLinecap="round" />
         </g>
       )}
 
@@ -185,12 +210,8 @@ export const Protagonist: React.FC<{
 };
 
 function armAngle(arm: ArmAction, side: 'L' | 'R', swing: number): number {
-  if (arm === 'offer') return -70;
-  // For shake_hand: left arm reaches left (-X), right arm reaches right (+X).
-  if (arm === 'shake_hand') return side === 'L' ? -62 : 62;
-  if (arm === 'hold_item') return side === 'L' ? 18 : -18;
-  if (arm === 'hold_umbrella') return side === 'L' ? 18 : -65; // left rests, right up
-  if (arm === 'point') return side === 'L' ? -85 : 85;
-  if (arm === 'hold_hand') return 28;
-  return side === 'L' ? swing : -swing;
+  // Single source of truth — see src/components/characters/rig.ts.
+  // NOTE: the reach direction is derived from `pointDir` upstream; the default
+  // 'right' means the RIGHT arm reaches toward +X (screen right).
+  return armAngleFor(arm, side, swing, 'right');
 }

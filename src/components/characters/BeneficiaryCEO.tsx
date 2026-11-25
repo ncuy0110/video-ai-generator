@@ -1,5 +1,6 @@
 import React from 'react';
 import {Face, OUTLINE, SKIN} from './Face';
+import {armAngleFor} from './rig';
 import type {Expression, Pose, View, ArmAction, BeneficiaryCEOOutfit} from '../../types/storyboard';
 
 /**
@@ -54,7 +55,9 @@ export const BeneficiaryCEO: React.FC<{
 
   const walking = pose === 'walk';
   const armSwing = walking ? Math.sin(walkPhase) * 12 : 0;
-  const legSwing = walking ? Math.sin(walkPhase) * 12 : 0;
+  // Wider stance (±26) + bigger swing (22°) so the two legs never merge into
+  // a single line during the walk cycle.
+  const legSwing = walking ? Math.sin(walkPhase) * 22 : 0;
 
   const crouch = pose === 'crouch_shiver';
   const kneelDrop = pose === 'kneel' ? 60 : pose === 'sit' ? 90 : crouch ? 74 : 0;
@@ -67,14 +70,14 @@ export const BeneficiaryCEO: React.FC<{
 
   return (
     <g transform={`translate(${tremorX} ${kneelDrop + breathe})`}>
-      {/* legs */}
+      {/* legs — hips at ±26 so the two legs read as SEPARATE limbs */}
       <g transform={`rotate(${legSwing} 0 95)`}>
-        <line x1={-16} y1={95} x2={-16} y2={250} stroke={OUTLINE} strokeWidth={5} strokeLinecap="round" />
-        <ellipse cx={-16} cy={252} rx={12} ry={6} fill="#191512" />
+        <line x1={-26} y1={95} x2={-26} y2={250} stroke={OUTLINE} strokeWidth={5} strokeLinecap="round" />
+        <ellipse cx={-26} cy={252} rx={12} ry={6} fill="#191512" />
       </g>
       <g transform={`rotate(${-legSwing} 0 95)`}>
-        <line x1={16} y1={95} x2={16} y2={250} stroke={OUTLINE} strokeWidth={5} strokeLinecap="round" />
-        <ellipse cx={16} cy={252} rx={12} ry={6} fill="#191512" />
+        <line x1={26} y1={95} x2={26} y2={250} stroke={OUTLINE} strokeWidth={5} strokeLinecap="round" />
+        <ellipse cx={26} cy={252} rx={12} ry={6} fill="#191512" />
       </g>
 
       {/* torso */}
@@ -186,10 +189,8 @@ export const BeneficiaryCEO: React.FC<{
 };
 
 function armAngle(arm: ArmAction, side: 'L' | 'R', swing: number): number {
-  if (arm === 'offer') return -70;
-  // For shake_hand: left arm reaches left (-X), right arm reaches right (+X).
-  if (arm === 'shake_hand') return side === 'L' ? -62 : 62;
-  if (arm === 'hold_hand') return 28;
-  if (arm === 'point') return side === 'L' ? -85 : 85;
-  return side === 'L' ? swing : -swing;
+  // Single source of truth — see src/components/characters/rig.ts.
+  // The CEO sits on the RIGHT side of the frame, so he reaches with his LEFT
+  // arm toward -X (screen left) to meet the protagonist's outstretched hand.
+  return armAngleFor(arm, side, swing, 'left');
 }

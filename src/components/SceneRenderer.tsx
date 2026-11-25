@@ -11,6 +11,7 @@ import {Motorbike} from './props/Motorbike';
 import {BanhMi} from './props/BanhMi';
 import {ExecutiveDesk} from './props/ExecutiveDesk';
 import {RejectionStamps, JobFolder} from './props/RejectionStamps';
+import {handWorld} from './characters/rig';
 
 export const SceneRenderer: React.FC<{
   scene: Scene;
@@ -55,48 +56,116 @@ export const SceneRenderer: React.FC<{
             <CharacterRenderer key={i} actor={a} localTime={localTime} globalFrame={globalFrame} />
           ))}
 
-          {/* hero bánh mì prop */}
-          {scene.banhMi && (
-            <div
-              style={{
-                position: 'absolute',
-                left: scene.banhMi.x,
-                top: scene.banhMi.y,
-                transform: `translate(-50%, -50%) rotate(${scene.banhMi.rotate ?? 0}deg)`,
-                pointerEvents: 'none',
-              }}
-            >
-              <svg width={160 * (scene.banhMi.scale ?? 1)} height={220 * (scene.banhMi.scale ?? 1)} viewBox="-80 -110 160 220" style={{overflow: 'visible'}}>
-                <BanhMi state={scene.banhMi.state} scale={scene.banhMi.scale ?? 1} />
-              </svg>
-            </div>
-          )}
+          {/* hero bánh mì prop.
+              The loaf is ALWAYS anchored to a real hand:
+               - `handAnchor` true/undefined → the holder's own hand
+                 (actors[0]'s LEFT hand for the "carrying the loaf" scenes)
+               - `handAnchor === 'between'` → the MIDPOINT of the two
+                 characters' outstretched hands (the "breaking / handing over"
+                 scenes), so the loaf sits exactly where they meet and can
+                 NEVER float above a head.
+            The loaf is horizontal and tilted 35°, so it reads as a loaf lying
+            in the hand — never as a vertical stick, and never near an ear. */}
+          {scene.banhMi &&
+            (() => {
+              const sc = scene.banhMi.scale ?? 1;
+              const rot = scene.banhMi.rotate ?? 35;
+              const toRig = (a: (typeof scene.actors)[number]) => ({
+                x: a.x,
+                groundY: a.groundY,
+                scale: a.scale,
+                pose: a.pose,
+                arm: a.arm,
+              });
 
-          {/* translucent flashback vignette of the half bánh mì */}
+              let px = scene.banhMi.x;
+              let py = scene.banhMi.y;
+
+              if (scene.banhMi.handAnchor === 'between') {
+                // Midpoint of the two reaching hands.
+                const a = scene.actors[0];
+                const b = scene.actors[1];
+                if (a && b) {
+                  const ha = handWorld(toRig(a), 'R', 0, 'right');
+                  const hb = handWorld(toRig(b), 'L', 0, 'left');
+                  px = (ha.x + hb.x) / 2;
+                  py = (ha.y + hb.y) / 2;
+                }
+              } else {
+                // Held in the holder's own left hand.
+                const holder = scene.actors[0];
+                if (holder) {
+                  const hand = handWorld(toRig(holder), 'L', 0, 'left');
+                  px = hand.x;
+                  py = hand.y;
+                }
+              }
+
+              return (
+                <div
+                  style={{
+                    position: 'absolute',
+                    left: px,
+                    top: py,
+                    transform: `translate(-50%, -50%) rotate(${rot}deg)`,
+                    pointerEvents: 'none',
+                  }}
+                >
+                  {/* The loaf is horizontal (112x26 in loaf units); the wrapper
+                      box is sized to the rotated loaf so nothing is clipped. */}
+                  <svg
+                    width={190 * sc}
+                    height={190 * sc}
+                    viewBox="-95 -95 190 190"
+                    style={{overflow: 'visible'}}
+                  >
+                    <BanhMi state={scene.banhMi.state} scale={sc} rotate={0} />
+                  </svg>
+                </div>
+              );
+            })()}
+
+          {/* FLASHBACK VIGNETTE (00:25-00:28) — a glowing circular frame in
+              the window area showing the memory of the broken loaf.
+              HARD GEOMETRY: radius r = 120, centred in the window behind the
+              protagonist (x=430, y=700 — clear of both characters and of the
+              desk surface at y=1480), with TWO clearly separated diagonal
+              bánh mì halves at 35° and visible score marks. */}
           {scene.flashback && (
             <div
               style={{
                 position: 'absolute',
-                left: 540,
-                top: 850,
+                left: 430,
+                top: 700,
                 transform: 'translate(-50%, -50%)',
-                opacity: 0.42,
                 pointerEvents: 'none',
               }}
             >
-              <svg width={260} height={260} viewBox="0 0 260 260" style={{overflow: 'visible'}}>
-                {/* warm glowing circle vignette (cream/khaki with soft glow) */}
+              <svg width={280} height={280} viewBox="-140 -140 280 280" style={{overflow: 'visible'}}>
                 <defs>
                   <radialGradient id="flashbackGlow" cx="50%" cy="50%" r="50%">
-                    <stop offset="0%" stopColor="#FAF0D9" stopOpacity={0.9} />
-                    <stop offset="70%" stopColor="#E8D7B8" stopOpacity={0.6} />
-                    <stop offset="100%" stopColor="#D4BFA3" stopOpacity={0.1} />
+                    <stop offset="0%" stopColor="#FFF6DF" stopOpacity={0.97} />
+                    <stop offset="62%" stopColor="#EBD9B4" stopOpacity={0.9} />
+                    <stop offset="88%" stopColor="#D9BF95" stopOpacity={0.72} />
+                    <stop offset="100%" stopColor="#C9A97A" stopOpacity={0.5} />
                   </radialGradient>
+                  <filter id="flashbackSoft" x="-30%" y="-30%" width="160%" height="160%">
+                    <feGaussianBlur stdDeviation="7" />
+                  </filter>
                 </defs>
-                <circle cx={130} cy={130} r={125} fill="url(#flashbackGlow)" stroke="#C9B9A3" strokeWidth={2} opacity={0.8} />
-                {/* bánh mì half inside, rotated 30° */}
-                <g transform="translate(130 130) rotate(30)">
-                  <BanhMi state="half" scale={1.3} />
+                {/* soft outer halo */}
+                <circle cx={0} cy={0} r={120} fill="url(#flashbackGlow)" opacity={0.85} filter="url(#flashbackSoft)" />
+                {/* crisp glowing rim — r = 120 as specified */}
+                <circle cx={0} cy={0} r={120} fill="url(#flashbackGlow)" stroke="#FFF8E6" strokeWidth={6} />
+                <circle cx={0} cy={0} r={107} fill="none" stroke="#A87F45" strokeWidth={3} opacity={0.9} />
+                {/* TWO diagonal bánh mì halves at 35° with visible score marks */}
+                <g transform="rotate(35)">
+                  <g transform="translate(-32 -3)">
+                    <BanhMi state="half" scale={0.78} rotate={0} />
+                  </g>
+                  <g transform="translate(32 3)">
+                    <BanhMi state="half" scale={0.78} rotate={0} />
+                  </g>
                 </g>
               </svg>
             </div>
@@ -105,16 +174,35 @@ export const SceneRenderer: React.FC<{
           {/* floating "TỪ CHỐI" rejection stamps */}
           {scene.rejectionStamps && <RejectionStamps frame={globalFrame} count={5} />}
 
-          {/* the candidate's stamped CV folder, dragged along */}
-          {scene.rejectionStamps && (
-            <JobFolder
-              x={scene.actors[0] ? scene.actors[0].x + 52 : 600}
-              y={scene.actors[0] ? scene.actors[0].groundY - 85 : 1200}
-              scale={0.72}
-              rotate={-8}
-              stamped={3}
-            />
-          )}
+          {/* the candidate's stamped CV folder — anchored to the REAL hand
+              position via the shared rig geometry (rig.ts). arm='hold_item'
+              puts both hands at chest/waist height, well below the chin.
+              HARD RULE: must sit BELOW the chin by 80-140px, never beside the ear. */}
+          {scene.rejectionStamps &&
+            (() => {
+              const a = scene.actors[0];
+              if (!a) return null;
+              const hand = handWorld(
+                {x: a.x, groundY: a.groundY, scale: a.scale, pose: a.pose, arm: a.arm},
+                'R',
+                0,
+                'right',
+              );
+              const fs = 0.62;
+              // `JobFolder` draws its 120x150 SVG with (x, y) as the TOP-LEFT
+              // corner, so offset so the folder is GRIPPED by the hand: the
+              // hand sits near the folder's upper-left, and the folder hangs
+              // down from it.
+              return (
+                <JobFolder
+                  x={hand.x - 120 * fs * 0.34}
+                  y={hand.y - 150 * fs * 0.22}
+                  scale={fs}
+                  rotate={-10}
+                  stamped={3}
+                />
+              );
+            })()}
 
           {/* motorbike prop (old story) */}
           {scene.bike && (() => {
@@ -140,8 +228,11 @@ export const SceneRenderer: React.FC<{
             );
           })()}
 
-          {/* executive desk — FOREGROUND layer ABOVE the characters */}
-          {scene.desk && <ExecutiveDesk x={540} groundY={1660} scale={1} showCV />}
+          {/* executive desk — FOREGROUND layer ABOVE the characters.
+              The desk geometry is locked to absolute frame Y=1480 (surface) and
+              extends to the frame bottom, so it occludes BOTH characters' hips
+              and legs completely — no stick legs can poke under it. */}
+          {scene.desk && <ExecutiveDesk x={540} scale={1} showCV />}
         </div>
       </Camera>
 
