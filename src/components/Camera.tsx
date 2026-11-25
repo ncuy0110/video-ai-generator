@@ -3,16 +3,23 @@ import {interpolate} from 'remotion';
 import type {CameraMove} from '../types/storyboard';
 
 // Virtual camera: smooth push-in / pull-out / pan / damped shake. Never static.
-// 20% overscan baked in so black canvas edges can NEVER show.
+//
+// OVERSCAN: the backgrounds already ship with their own 20% overscan
+// (see the `Overscan` wrapper in Backgrounds.tsx and paintedBackgrounds.tsx).
+// Applying another 1.2x here pushed the characters' feet BELOW the frame
+// edge, so the camera now works at 1.0x and lets the background own the
+// overscan. This keeps groundY usable in the 78–82% band the channel uses.
 export const Camera: React.FC<{
   move: CameraMove;
   progress: number; // 0..1 within scene
   frame: number;
   children: React.ReactNode;
 }> = ({move, progress, frame, children}) => {
-  const OVERSCAN = 1.2;
-  const MAX_X = 108; // (1.2-1)*1080/2
-  const MAX_Y = 192; // (1.2-1)*1920/2
+  const OVERSCAN = 1.0;
+  // With the background owning the overscan, the camera may only nudge a
+  // little before it could expose a frame edge.
+  const MAX_X = 40;
+  const MAX_Y = 60;
   const clamp = (v: number, m: number) => Math.max(-m, Math.min(m, v));
   let scale = 1;
   let x = 0;

@@ -9,6 +9,9 @@ import {Subtitles} from './Subtitles';
 import {SpeechBubble} from './SpeechBubble';
 import {RainOverlay} from './RainOverlay';
 import {Motorbike} from './props/Motorbike';
+import {BanhMi} from './props/BanhMi';
+import {ExecutiveDesk} from './props/ExecutiveDesk';
+import {RejectionStamps, JobFolder} from './props/RejectionStamps';
 
 export const SceneRenderer: React.FC<{
   scene: Scene;
@@ -21,11 +24,14 @@ export const SceneRenderer: React.FC<{
   const progress = durationFrames <= 1 ? 0 : Math.min(1, Math.max(0, localFrame / (durationFrames - 1)));
   const speaker = scene.bubble ? scene.actors.find((a) => a.who === scene.bubble!.who) ?? scene.actors[0] : undefined;
   const showDoor = scene.actors.some((a) => a.arm === 'knock_door');
+  const rainIntensity = scene.rain ?? 0;
+
   return (
     <AbsoluteFill>
       <Camera move={scene.camera} progress={progress} frame={globalFrame}>
         <div style={{position: 'relative', width: 1080, height: 1920}}>
           <SceneBackground name={scene.bg} mood={scene.mood} frame={globalFrame} />
+
           {/* wooden door/doorframe next to knocking soldier */}
           {showDoor && (
             <svg
@@ -44,14 +50,63 @@ export const SceneRenderer: React.FC<{
               </g>
             </svg>
           )}
+
+          {/* characters */}
           {scene.actors.map((a, i) => (
             <CharacterRenderer key={i} actor={a} localTime={localTime} globalFrame={globalFrame} />
           ))}
+
+          {/* hero bánh mì prop */}
+          {scene.banhMi && (
+            <div
+              style={{
+                position: 'absolute',
+                left: scene.banhMi.x,
+                top: scene.banhMi.y,
+                transform: `translate(-50%, -50%) rotate(${scene.banhMi.rotate ?? 0}deg)`,
+                pointerEvents: 'none',
+              }}
+            >
+              <svg width={160 * (scene.banhMi.scale ?? 1)} height={220 * (scene.banhMi.scale ?? 1)} viewBox="-80 -110 160 220" style={{overflow: 'visible'}}>
+                <BanhMi state={scene.banhMi.state} scale={scene.banhMi.scale ?? 1} />
+              </svg>
+            </div>
+          )}
+
+          {/* translucent flashback vignette of the half bánh mì */}
+          {scene.flashback && (
+            <div
+              style={{
+                position: 'absolute',
+                left: 540,
+                top: 700,
+                transform: 'translate(-50%, -50%)',
+                opacity: 0.32,
+                pointerEvents: 'none',
+              }}
+            >
+              <svg width={220} height={300} viewBox="-80 -110 160 220" style={{overflow: 'visible'}}>
+                <BanhMi state="half" scale={1.4} />
+              </svg>
+            </div>
+          )}
+
+          {/* floating "TỪ CHỐI" rejection stamps */}
+          {scene.rejectionStamps && <RejectionStamps frame={globalFrame} count={5} />}
+
+          {/* the candidate's stamped CV folder, dragged along */}
+          {scene.rejectionStamps && (
+            <JobFolder
+              x={scene.actors[0] ? scene.actors[0].x + 52 : 600}
+              y={scene.actors[0] ? scene.actors[0].groundY - 210 : 1100}
+              scale={0.72}
+              rotate={-8}
+              stamped={3}
+            />
+          )}
+
+          {/* motorbike prop (old story) */}
           {scene.bike && (() => {
-            // Bike stays IN FRONT, dropped low at shins/feet:
-            // wheels ~feet level, handlebar ~knee level — NEVER at face/chest.
-            // Size is PER-SCENE (`scene.bikeScale`, default 1). Do NOT hardcode a
-            // global bike size here — only ONE shot may deviate (s08 needs 1.5×).
             const bs = scene.bikeScale ?? 1;
             const BASE_W = 300;
             const BASE_H = 175;
@@ -73,12 +128,49 @@ export const SceneRenderer: React.FC<{
               </div>
             );
           })()}
+
+          {/* executive desk — FOREGROUND layer ABOVE the characters */}
+          {scene.desk && <ExecutiveDesk x={540} groundY={1660} scale={1} showCV />}
         </div>
       </Camera>
+
       <PostProcess mood={scene.mood} />
-      <RainOverlay frame={globalFrame} intensity={scene.rain ?? 0.6} lightning={(scene.rain ?? 0) >= 0.9} />
+
+      {/* rain: OUTDOOR scenes only — driven by scene.rain (0 = off) */}
+      <RainOverlay frame={globalFrame} intensity={rainIntensity} lightning={rainIntensity >= 0.9} />
+
       {scene.bubble && speaker && <SpeechBubble text={scene.bubble.text} speaker={speaker} localFrame={localFrame} />}
-      <Subtitles text={scene.subtitle} />
+
+      {/* big centered title card, e.g. "10 năm sau..." */}
+      {scene.titleCard && (
+        <div
+          style={{
+            position: 'absolute',
+            inset: 0,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            pointerEvents: 'none',
+          }}
+        >
+          <div
+            style={{
+              fontFamily: "'BeVietnamProLocal', 'Be Vietnam Pro', Montserrat, sans-serif",
+              fontWeight: 900,
+              fontSize: 92,
+              color: '#FFFFFF',
+              textShadow:
+                '-4px -4px 0 #000, 4px -4px 0 #000, -4px 4px 0 #000, 4px 4px 0 #000, 0 6px 0 #000, 0 0 26px rgba(0,0,0,0.9)',
+              letterSpacing: 2,
+              transform: 'translateY(-12%)',
+            }}
+          >
+            {scene.titleCard}
+          </div>
+        </div>
+      )}
+
+      <Subtitles />
     </AbsoluteFill>
   );
 };

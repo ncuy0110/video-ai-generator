@@ -281,6 +281,7 @@ const NightBedroom = () => (
 );
 
 // Tho-sua-xe story-specific: roadside motorbike repair shack at night, dark navy sky.
+// OLD STORY ONLY (thố sửa xe) — never reference from the banh-mi storyboard.
 const RepairShopNight: React.FC<{frame?: number}> = ({frame = 0}) => {
   void frame;
   return (

@@ -18,7 +18,9 @@ export type Pose =
   | 'lie_in_bed'
   | 'crouch_repair'
   | 'push_bike'
-  | 'collapse_roadside';
+  | 'collapse_roadside'
+  /** hunching over, knees drawn up — used for the shivering man in the dark corner */
+  | 'crouch_shiver';
 
 export type SoldierOutfit = 'soldier' | 'civilian' | 'elder_civilian';
 export type MotherOutfit = 'ao_ba_ba' | 'ill';
@@ -30,6 +32,12 @@ export type StudentOutfit = 'hoodie_blue' | 'hoodie_rust' | 'shirt_white';
 export type SonOutfit = 'jacket_grey';
 export type PasserbyOutfit = 'non_la' | 'raincoat' | 'tunic_olive' | 'tunic_brown';
 
+/** Banh Mi story — protagonist outfit across the 10-year time skip. */
+export type ProtagonistOutfit = 'poor_student' | 'job_seeker';
+
+/** Banh Mi story — the man in the corner who later turns out to be the CEO. */
+export type BeneficiaryCEOOutfit = 'homeless_man' | 'ceo_executive';
+
 export type View = 'front' | 'side' | 'back' | 'threeQuarterLeft' | 'threeQuarterRight';
 
 export type ArmAction =
@@ -40,7 +48,13 @@ export type ArmAction =
   | 'point'
   | 'carry_plow'
   | 'repair'
-  | 'grip_bike';
+  | 'grip_bike'
+  /** arm extended forward, offering/handing something over */
+  | 'offer'
+  /** arm raised for a handshake */
+  | 'shake_hand'
+  /** both hands forward holding an item close to the chest */
+  | 'hold_item';
 
 export type BgKind =
   | 'courtyard'
@@ -55,10 +69,26 @@ export type BgKind =
   | 'war_night'
   | 'repair_shop_night'
   | 'mountain_pass_rain'
-  | 'repair_shop_warm_ending';
+  | 'repair_shop_warm_ending'
+  // ---- "Nửa ổ bánh mì" dedicated backgrounds ----
+  | 'rainy_alley_shelter'
+  | 'city_struggle_rain'
+  | 'corp_lobby_exterior'
+  | 'ceo_office_interior'
+  | 'warm_sunrise_city';
 
 export interface ActorPlacement {
-  who: 'soldier' | 'mother' | 'villager' | 'comrade' | 'ongba' | 'son' | 'student' | 'passerby';
+  who:
+    | 'soldier'
+    | 'mother'
+    | 'villager'
+    | 'comrade'
+    | 'ongba'
+    | 'son'
+    | 'student'
+    | 'passerby'
+    | 'protagonist'
+    | 'beneficiary_ceo';
   /** horizontal anchor in 0..1080 */
   x: number;
   /** strict ground baseline in 0..1920 — every standing/walk/kneel rig locks to this */
@@ -76,13 +106,34 @@ export interface ActorPlacement {
   talk?: {from: number; to: number};
   /** rain intensity override 0..1 */
   rain?: number;
+  /** subtle horizontal tremor amplitude in px (shivering) */
+  tremble?: number;
+  /** slump the head/shoulders forward (exhaustion) */
+  slumped?: boolean;
+}
+
+/** Hero prop: the bánh mì that starts the whole story. */
+export type BanhMiState = 'whole' | 'breaking' | 'half';
+
+export interface BanhMiPlacement {
+  state: BanhMiState;
+  /** horizontal anchor in 0..1080 */
+  x: number;
+  /** vertical anchor in 0..1920 */
+  y: number;
+  /** uniform scale multiplier */
+  scale?: number;
+  /** rotation in degrees */
+  rotate?: number;
 }
 
 export type CameraMove =
   | {kind: 'push_in'; from: number; to: number}
   | {kind: 'pull_out'; from: number; to: number}
   | {kind: 'pan'; fromX: number; toX: number}
-  | {kind: 'shake'; amount: number};
+  | {kind: 'shake'; amount: number}
+  /** locked-off shot — still gets the subtle handheld micro-motion */
+  | {kind: 'static'; from: number; to: number};
 
 export interface Scene {
   id: string;
@@ -94,7 +145,7 @@ export interface Scene {
   mood?: 'warm' | 'cool' | 'night';
   actors: ActorPlacement[];
   camera: CameraMove;
-  /** sanitized 1-line subtitle, 3–6 words */
+  /** sanitized 1-line subtitle, 3–6 words (subtitles.ts is the timing source of truth) */
   subtitle: string;
   /** optional direct speech bubble above speaker */
   bubble?: {text: string; who: ActorPlacement['who']};
@@ -106,6 +157,16 @@ export interface Scene {
   bikeGroundY?: number;
   /** per-scene bike scale multiplier (default 1.0) */
   bikeScale?: number;
+  /** hero bánh mì prop */
+  banhMi?: BanhMiPlacement;
+  /** render the executive desk foreground (CEO office scenes) */
+  desk?: boolean;
+  /** render floating red "TỪ CHỐI" rejection stamps (struggle montage) */
+  rejectionStamps?: boolean;
+  /** render a translucent flashback vignette (half bánh mì memory) */
+  flashback?: boolean;
+  /** big centered overlay title card text, e.g. "10 năm sau..." */
+  titleCard?: string;
 }
 
 export interface Storyboard {

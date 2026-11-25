@@ -1,459 +1,497 @@
-import type { Storyboard } from '../../src/types/storyboard';
+import type {Storyboard} from '../../src/types/storyboard';
 
 /**
- * CHIẾC BÁNH MÌ TRONG MƯA (The Banh Mi in the Rain)
- * 
- * Duration: ~59 seconds
- * Voice: Vietnamese male, warm, deep tone
- * Themes: Compassion, Karma, Hope
- * 
- * Scene breakdown:
- * - Phân cảnh 1 (00:00-00:20): Mưa đêm, sinh viên chia bánh mì
- * - Phân cảnh 2 (00:20-00:38): 10 năm sau, phỏng vấn thất bại
- * - Phân cảnh 3 (00:38-00:58): Người CEO mở hộp bánh mì cũ
+ * NỬA Ổ BÁNH MÌ TRONG MƯA (Half a Banh Mi in the Rain)
+ *
+ * Narration audio: 43.68s (public/audio_banh_mi.mp3)
+ * Total video: 43.68 + 1.5 = 45.18s -> 1356 frames @30fps
+ *
+ * Every scene cut is anchored to the REAL speech timestamps taken from
+ * `out/stt_banh_mi.json` (ElevenLabs scribe_v1, word-level, Vietnamese):
+ *
+ *   00:00.10  Đêm mưa bão năm ấy,
+ *   00:06.53  Nhưng nhìn thấy người đàn ông run rẩy nơi góc tối,
+ *   00:09.82  cậu đã bẻ đôi phần ăn duy nhất của mình.
+ *   00:13.17  Mười năm sau, cậu tốt nghiệp, bươn chải khắp nơi...
+ *   00:18.47  Đây là buổi phỏng vấn cuối cùng...
+ *   00:25.40  "Nửa ổ bánh mì năm đó đã cứu sống tôi.
+ *   00:29.07  Hôm nay, tôi muốn trao lại cho anh cả tương lai."
+ *   00:32.83  Sự tử tế bạn trao đi ngày hôm nay...
+ *   00:43.48  ...vào lúc bạn không ngờ nhất.
+ *
+ * CAST:
+ *   - protagonist        : the poor student -> the job seeker (10 years later)
+ *   - beneficiary_ceo    : the shivering man -> the CEO of the corporation
+ *
+ * ZERO "SỬA XE" assets, ZERO repair-shop backgrounds, ZERO rain indoors.
  */
 
 export const FPS = 30;
 export const W = 1080;
 export const H = 1920;
-export const TOTAL_DURATION = 59.0;
+
+/** Exact narration length in seconds, measured with ffprobe. */
+export const AUDIO_DURATION = 43.68;
+/** Grace tail after the last spoken word. */
+export const TAIL = 1.5;
+/** Total duration in frames — no 15-second dead-air tail. */
+export const TOTAL_DURATION = Math.ceil((AUDIO_DURATION + TAIL) * FPS); // 1356
 
 export const storyboard: Storyboard = {
   fps: FPS,
   width: W,
   height: H,
-  audioSrc: '/stories/banh-mi-trong-mua/voice/audio.mp3',
+  audioSrc: '/audio_banh_mi.mp3',
   scenes: [
-    // ============================================
-    // PHÂN CẢNH 1: MƯA ĐÊM & CHIA BÁNH MÌ (00:00 - 00:20)
-    // ============================================
-    
+    // ==============================================================
+    // BEAT 1 — 00:00–00:06.5  "Đêm mưa bão năm ấy..."
+    // Student under the awning, holding the whole bánh mì.
+    // ==============================================================
     {
-      id: 's01-rainy-night-setup',
+      id: 's01-rainy-alley-walk',
       start: 0.0,
-      duration: 5.0,
-      bg: 'repair_shop_night',
+      duration: 3.1,
+      bg: 'rainy_alley_shelter',
       mood: 'night',
-      camera: { kind: 'static', from: 1.0, to: 1.0 },
-      subtitle: 'Mưa đêm vắng vẻ',
-      actors: [],
+      camera: {kind: 'push_in', from: 1.0, to: 1.05},
+      subtitle: '',
+      actors: [
+        {
+          who: 'protagonist',
+          x: 420,
+          // groundY 80% -> feet at ~1590, subtitles at 86% never touch the body
+          groundY: 1510,
+          scale: 1.25,
+          view: 'threeQuarterRight',
+          pose: 'walk',
+          expression: 'sad',
+          outfit: 'poor_student',
+          arm: 'hold_item',
+        },
+      ],
+      banhMi: {state: 'whole', x: 476, y: 1340, scale: 0.95, rotate: 8},
+      rain: 0.95,
+    },
+    {
+      id: 's01-checks-empty-pocket',
+      start: 3.1,
+      duration: 3.43,
+      bg: 'rainy_alley_shelter',
+      mood: 'night',
+      camera: {kind: 'push_in', from: 1.05, to: 1.1},
+      subtitle: '',
+      actors: [
+        {
+          who: 'protagonist',
+          x: 400,
+          groundY: 1510,
+          scale: 1.25,
+          view: 'front',
+          pose: 'stand',
+          expression: 'sad',
+          outfit: 'poor_student',
+          arm: 'hold_item',
+        },
+      ],
+      banhMi: {state: 'whole', x: 456, y: 1340, scale: 0.95, rotate: 8},
       rain: 0.9,
     },
 
+    // ==============================================================
+    // BEAT 2 — 00:06.5–00:12.1  "Nhưng nhìn thấy người đàn ông..."
+    // The dark corner is revealed; the student breaks the loaf in half
+    // and hands one half to the shivering man.
+    // ==============================================================
     {
-      id: 's01-student-with-banh-mi',
-      start: 5.0,
-      duration: 4.0,
-      bg: 'repair_shop_night',
+      id: 's02-corner-reveal',
+      start: 6.53,
+      duration: 3.29,
+      bg: 'rainy_alley_shelter',
       mood: 'night',
-      camera: { kind: 'push_in', from: 1.0, to: 1.08 },
-      subtitle: 'Bánh mì nóng vừa mua',
+      camera: {kind: 'push_in', from: 1.04, to: 1.1},
+      subtitle: '',
       actors: [
         {
-          who: 'student',
-          x: 350,
-          groundY: 1420,
-          scale: 1.3,
-          view: 'front',
-          pose: 'stand',
-          expression: 'neutral',
-          outfit: 'hoodie_blue',
-          talk: { from: 5.0, to: 9.0 },
-        },
-      ],
-      rain: 0.8,
-    },
-
-    {
-      id: 's01-passerby-noticed',
-      start: 9.0,
-      duration: 3.0,
-      bg: 'repair_shop_night',
-      mood: 'night',
-      camera: { kind: 'pan_right', from: 1.0, to: 1.0 },
-      subtitle: 'Góc tối, người lạnh',
-      actors: [
-        {
-          who: 'student',
-          x: 350,
-          groundY: 1420,
-          scale: 1.3,
-          view: 'front',
-          pose: 'stand',
-          expression: 'sad',
-          outfit: 'hoodie_blue',
-        },
-        {
-          who: 'passerby',
-          x: 730,
-          groundY: 1430,
-          scale: 1.25,
-          view: 'front',
-          pose: 'stand',
-          expression: 'sad',
-          outfit: 'mechanic_shirt',
-        },
-      ],
-      rain: 0.85,
-    },
-
-    {
-      id: 's01-share-bread',
-      start: 12.0,
-      duration: 3.0,
-      bg: 'repair_shop_night',
-      mood: 'night',
-      camera: { kind: 'push_in', from: 1.0, to: 1.12 },
-      subtitle: 'Dứt khoát chia sẻ',
-      actors: [
-        {
-          who: 'student',
-          x: 450,
-          groundY: 1420,
-          scale: 1.3,
-          view: 'threeQuarterLeft',
-          pose: 'stand',
-          expression: 'happy',
-          outfit: 'hoodie_blue',
-          arm: 'point',
-        },
-        {
-          who: 'passerby',
-          x: 650,
-          groundY: 1430,
+          who: 'protagonist',
+          x: 400,
+          groundY: 1510,
           scale: 1.25,
           view: 'threeQuarterRight',
           pose: 'stand',
           expression: 'surprised',
-          outfit: 'mechanic_shirt',
+          outfit: 'poor_student',
+          arm: 'idle',
+        },
+        {
+          who: 'beneficiary_ceo',
+          x: 790,
+          groundY: 1520,
+          scale: 1.22,
+          view: 'threeQuarterLeft',
+          pose: 'crouch_shiver',
+          expression: 'sad',
+          outfit: 'homeless_man',
+          tremble: 2.4,
         },
       ],
-      rain: 0.8,
+      banhMi: {state: 'whole', x: 456, y: 1330, scale: 0.95, rotate: 8},
+      rain: 0.85,
     },
-
     {
-      id: 's01-emotional-moment',
-      start: 15.0,
-      duration: 2.5,
-      bg: 'repair_shop_night',
+      id: 's02-breaking-the-loaf',
+      start: 9.82,
+      duration: 1.44,
+      bg: 'rainy_alley_shelter',
       mood: 'night',
-      camera: { kind: 'push_in', from: 1.08, to: 1.15 },
-      subtitle: 'Ánh mắt rưng rưng',
+      camera: {kind: 'push_in', from: 1.1, to: 1.15},
+      subtitle: '',
       actors: [
         {
-          who: 'student',
-          x: 420,
-          groundY: 1420,
-          scale: 1.3,
-          view: 'front',
+          who: 'protagonist',
+          x: 500,
+          groundY: 1510,
+          scale: 1.25,
+          view: 'threeQuarterRight',
           pose: 'stand',
           expression: 'happy',
-          outfit: 'hoodie_blue',
+          outfit: 'poor_student',
+          arm: 'offer',
         },
         {
-          who: 'passerby',
-          x: 680,
-          groundY: 1430,
-          scale: 1.25,
-          view: 'front',
-          pose: 'stand',
-          expression: 'cry',
-          outfit: 'mechanic_shirt',
+          who: 'beneficiary_ceo',
+          x: 780,
+          groundY: 1520,
+          scale: 1.22,
+          view: 'threeQuarterLeft',
+          pose: 'crouch_shiver',
+          expression: 'surprised',
+          outfit: 'homeless_man',
+          tremble: 2.4,
         },
       ],
+      banhMi: {state: 'breaking', x: 600, y: 1290, scale: 1.05, rotate: 4},
+      rain: 0.8,
+    },
+    {
+      id: 's02-handing-over-half',
+      start: 11.26,
+      duration: 0.82,
+      bg: 'rainy_alley_shelter',
+      mood: 'night',
+      camera: {kind: 'push_in', from: 1.15, to: 1.17},
+      subtitle: '',
+      actors: [
+        {
+          who: 'protagonist',
+          x: 520,
+          groundY: 1510,
+          scale: 1.25,
+          view: 'threeQuarterRight',
+          pose: 'stand',
+          expression: 'happy',
+          outfit: 'poor_student',
+          arm: 'offer',
+        },
+        {
+          who: 'beneficiary_ceo',
+          x: 780,
+          groundY: 1520,
+          scale: 1.22,
+          view: 'threeQuarterLeft',
+          pose: 'crouch_shiver',
+          expression: 'cry',
+          outfit: 'homeless_man',
+          tremble: 1.6,
+        },
+      ],
+      banhMi: {state: 'half', x: 630, y: 1300, scale: 1.0, rotate: -6},
       rain: 0.7,
     },
 
-    // ============================================
-    // PHÂN CẢNH 2: 10 NĂM SAU & THẤT BẠI (00:20 - 00:38)
-    // ============================================
-
+    // ==============================================================
+    // BEAT 3 — 00:12.1–00:18.5  "10 năm sau..."
+    // Time-skip title card, then the job seeker walking past rejections.
+    // ==============================================================
     {
-      id: 's02-time-transition',
-      start: 17.5,
-      duration: 2.5,
-      bg: 'repair_shop_night',
-      mood: 'night',
-      camera: { kind: 'zoom_out', from: 1.15, to: 1.0 },
-      subtitle: '10 năm sau',
+      id: 's03-time-skip-card',
+      start: 12.08,
+      duration: 1.8,
+      bg: 'city_struggle_rain',
+      mood: 'cool',
+      camera: {kind: 'static', from: 1.0, to: 1.0},
+      subtitle: '',
+      titleCard: '10 năm sau...',
       actors: [],
-      rain: 0.0,
+      rain: 0.35,
     },
-
     {
-      id: 's02-rejections-folder',
-      start: 20.0,
-      duration: 4.0,
-      bg: 'repair_shop_warm_ending',
+      id: 's03-job-seeker-walking',
+      start: 13.88,
+      duration: 4.6,
+      bg: 'city_struggle_rain',
       mood: 'cool',
-      camera: { kind: 'static', from: 1.0, to: 1.0 },
-      subtitle: 'Thất bại liên tiếp',
-      actors: [
-        {
-          who: 'student',
-          x: 540,
-          groundY: 1420,
-          scale: 1.3,
-          view: 'front',
-          pose: 'stand',
-          expression: 'sad',
-          outfit: 'mechanic_shirt',
-        },
-      ],
-      rain: 0.0,
-    },
-
-    {
-      id: 's02-interview-room-enter',
-      start: 24.0,
-      duration: 3.0,
-      bg: 'repair_shop_warm_ending',
-      mood: 'cool',
-      camera: { kind: 'push_in', from: 1.0, to: 1.08 },
-      subtitle: 'Phỏng vấn cuối cùng',
-      actors: [
-        {
-          who: 'student',
-          x: 350,
-          groundY: 1430,
-          scale: 1.3,
-          view: 'front',
-          pose: 'sit',
-          expression: 'sad',
-          outfit: 'mechanic_shirt',
-        },
-      ],
-      rain: 0.0,
-    },
-
-    {
-      id: 's02-tension-waiting',
-      start: 27.0,
-      duration: 3.5,
-      bg: 'repair_shop_warm_ending',
-      mood: 'cool',
-      camera: { kind: 'push_in', from: 1.08, to: 1.1 },
-      subtitle: 'Căng thẳng, áp lực',
-      actors: [
-        {
-          who: 'student',
-          x: 350,
-          groundY: 1430,
-          scale: 1.3,
-          view: 'front',
-          pose: 'sit',
-          expression: 'sad',
-          outfit: 'mechanic_shirt',
-        },
-      ],
-      rain: 0.0,
-    },
-
-    // ============================================
-    // PHÂN CẢNH 3: CÚ NGOẶT & KẾT THÚC (00:38 - 00:58)
-    // ============================================
-
-    {
-      id: 's03-ceo-chair-spin',
-      start: 30.5,
-      duration: 3.0,
-      bg: 'repair_shop_warm_ending',
-      mood: 'warm',
-      camera: { kind: 'push_in', from: 1.1, to: 1.15 },
-      subtitle: 'CEO từng là...',
-      actors: [
-        {
-          who: 'student',
-          x: 350,
-          groundY: 1430,
-          scale: 1.3,
-          view: 'front',
-          pose: 'sit',
-          expression: 'surprised',
-          outfit: 'mechanic_shirt',
-        },
-        {
-          who: 'passerby',
-          x: 650,
-          groundY: 1430,
-          scale: 1.25,
-          view: 'front',
-          pose: 'stand',
-          expression: 'happy',
-          outfit: 'mechanic_shirt',
-        },
-      ],
-      rain: 0.0,
-    },
-
-    {
-      id: 's03-open-box-silent',
-      start: 33.5,
-      duration: 2.5,
-      bg: 'repair_shop_warm_ending',
-      mood: 'warm',
-      camera: { kind: 'push_in', from: 1.15, to: 1.25 },
+      camera: {kind: 'pan', fromX: -54, toX: 48},
       subtitle: '',
       actors: [
         {
-          who: 'passerby',
-          x: 540,
-          groundY: 1430,
+          who: 'protagonist',
+          x: 470,
+          groundY: 1510,
           scale: 1.25,
-          view: 'front',
-          pose: 'stand',
-          expression: 'happy',
-          outfit: 'mechanic_shirt',
+          view: 'threeQuarterRight',
+          pose: 'walk',
+          expression: 'sad',
+          outfit: 'job_seeker',
+          arm: 'idle',
+          slumped: true,
         },
       ],
-      rain: 0.0,
+      rejectionStamps: true,
+      rain: 0.3,
     },
 
+    // ==============================================================
+    // BEAT 4 — 00:18.5–00:25.4  "Đây là buổi phỏng vấn cuối cùng..."
+    // Entering the corporate headquarters, then the CEO office.
+    // ZERO rain from here on.
+    // ==============================================================
     {
-      id: 's03-ceo-speaks',
-      start: 36.0,
-      duration: 3.0,
-      bg: 'repair_shop_warm_ending',
-      mood: 'warm',
-      camera: { kind: 'push_in', from: 1.25, to: 1.18 },
-      subtitle: 'Bánh mì cứu sống tôi',
+      id: 's04-entering-headquarters',
+      start: 18.47,
+      duration: 3.3,
+      bg: 'corp_lobby_exterior',
+      mood: 'cool',
+      camera: {kind: 'push_in', from: 1.0, to: 1.06},
+      subtitle: '',
       actors: [
         {
-          who: 'passerby',
-          x: 540,
-          groundY: 1430,
-          scale: 1.25,
+          who: 'protagonist',
+          x: 460,
+          groundY: 1480,
+          scale: 1.18,
           view: 'front',
-          pose: 'stand',
-          expression: 'happy',
-          outfit: 'mechanic_shirt',
-          talk: { from: 36.0, to: 39.0 },
+          pose: 'walk',
+          expression: 'sad',
+          outfit: 'job_seeker',
+          arm: 'idle',
+          slumped: true,
         },
       ],
-      rain: 0.0,
+      rain: 0,
     },
-
     {
-      id: 's03-student-realizes',
-      start: 39.0,
-      duration: 2.0,
-      bg: 'repair_shop_warm_ending',
+      id: 's04-nervous-before-desk',
+      start: 21.77,
+      duration: 3.63,
+      bg: 'ceo_office_interior',
       mood: 'warm',
-      camera: { kind: 'zoom_in', from: 1.18, to: 1.28 },
-      subtitle: 'Nhớ ra người xưa',
+      camera: {kind: 'push_in', from: 1.0, to: 1.05},
+      subtitle: '',
       actors: [
         {
-          who: 'student',
-          x: 350,
-          groundY: 1430,
-          scale: 1.3,
-          view: 'front',
+          who: 'protagonist',
+          x: 330,
+          groundY: 1470,
+          scale: 1.18,
+          view: 'threeQuarterRight',
           pose: 'stand',
-          expression: 'cry',
-          outfit: 'mechanic_shirt',
+          expression: 'sad',
+          outfit: 'job_seeker',
+          arm: 'idle',
+          slumped: true,
         },
       ],
-      rain: 0.0,
+      desk: true,
+      rain: 0,
     },
 
+    // ==============================================================
+    // BEAT 5 — 00:25.4–00:32.8  "Nửa ổ bánh mì năm đó đã cứu sống tôi."
+    // The CEO rises from behind the desk. Warm golden push-in.
+    // ==============================================================
     {
-      id: 's03-together-final',
-      start: 41.0,
-      duration: 3.0,
-      bg: 'repair_shop_warm_ending',
+      id: 's05-ceo-reveal',
+      start: 25.4,
+      duration: 3.13,
+      bg: 'ceo_office_interior',
       mood: 'warm',
-      camera: { kind: 'push_out', from: 1.28, to: 1.08 },
-      subtitle: 'Từ tử tế quay lại',
+      camera: {kind: 'push_in', from: 1.04, to: 1.1},
+      subtitle: '',
       actors: [
         {
-          who: 'student',
-          x: 420,
-          groundY: 1430,
-          scale: 1.3,
+          who: 'protagonist',
+          x: 300,
+          groundY: 1470,
+          scale: 1.18,
+          view: 'threeQuarterRight',
+          pose: 'stand',
+          expression: 'surprised',
+          outfit: 'job_seeker',
+          arm: 'idle',
+        },
+        {
+          who: 'beneficiary_ceo',
+          x: 760,
+          groundY: 1450,
+          scale: 1.2,
           view: 'threeQuarterLeft',
           pose: 'stand',
           expression: 'happy',
-          outfit: 'mechanic_shirt',
-        },
-        {
-          who: 'passerby',
-          x: 620,
-          groundY: 1430,
-          scale: 1.25,
-          view: 'threeQuarterRight',
-          pose: 'stand',
-          expression: 'happy',
-          outfit: 'mechanic_shirt',
-          arm: 'point',
+          outfit: 'ceo_executive',
+          arm: 'offer',
+          talk: {from: 0.0, to: 3.13},
         },
       ],
-      rain: 0.0,
+      bubble: {text: 'Nửa ổ bánh mì năm đó đã cứu sống tôi.', who: 'beneficiary_ceo'},
+      flashback: true,
+      desk: true,
+      rain: 0,
     },
-
     {
-      id: 's03-fade-hopeful',
-      start: 44.0,
-      duration: 2.5,
-      bg: 'repair_shop_warm_ending',
+      id: 's05-offering-the-future',
+      start: 28.53,
+      duration: 4.3,
+      bg: 'ceo_office_interior',
       mood: 'warm',
-      camera: { kind: 'zoom_out', from: 1.08, to: 1.0 },
-      subtitle: '...bạn không ngờ nhất',
-      actors: [
-        {
-          who: 'student',
-          x: 420,
-          groundY: 1430,
-          scale: 1.3,
-          view: 'front',
-          pose: 'stand',
-          expression: 'happy',
-          outfit: 'mechanic_shirt',
-        },
-        {
-          who: 'passerby',
-          x: 620,
-          groundY: 1430,
-          scale: 1.25,
-          view: 'front',
-          pose: 'stand',
-          expression: 'happy',
-          outfit: 'mechanic_shirt',
-        },
-      ],
-      rain: 0.0,
-    },
-
-    {
-      id: 's03-final-hold',
-      start: 46.5,
-      duration: 12.5,
-      bg: 'repair_shop_warm_ending',
-      mood: 'warm',
-      camera: { kind: 'static', from: 1.0, to: 1.0 },
+      camera: {kind: 'push_in', from: 1.1, to: 1.14},
       subtitle: '',
       actors: [
         {
-          who: 'student',
-          x: 420,
-          groundY: 1430,
-          scale: 1.3,
-          view: 'front',
+          who: 'protagonist',
+          x: 330,
+          groundY: 1470,
+          scale: 1.18,
+          view: 'threeQuarterRight',
           pose: 'stand',
-          expression: 'happy',
-          outfit: 'mechanic_shirt',
+          expression: 'cry',
+          outfit: 'job_seeker',
+          arm: 'hold_item',
         },
         {
-          who: 'passerby',
-          x: 620,
-          groundY: 1430,
-          scale: 1.25,
+          who: 'beneficiary_ceo',
+          x: 740,
+          groundY: 1450,
+          scale: 1.2,
+          view: 'threeQuarterLeft',
+          pose: 'stand',
+          expression: 'happy',
+          outfit: 'ceo_executive',
+          arm: 'shake_hand',
+          talk: {from: 0.53, to: 3.94},
+        },
+      ],
+      bubble: {text: 'Hôm nay, tôi muốn trao lại cho anh cả tương lai.', who: 'beneficiary_ceo'},
+      desk: true,
+      rain: 0,
+    },
+
+    // ==============================================================
+    // BEAT 6 — 00:32.8–00:45.2  "Sự tử tế bạn trao đi ngày hôm nay..."
+    // Handshake, then the two of them looking out at the sunrise.
+    // ==============================================================
+    {
+      id: 's06-handshake',
+      start: 32.83,
+      duration: 5.0,
+      bg: 'ceo_office_interior',
+      mood: 'warm',
+      camera: {kind: 'pull_out', from: 1.14, to: 1.05},
+      subtitle: '',
+      actors: [
+        {
+          who: 'protagonist',
+          x: 420,
+          groundY: 1470,
+          scale: 1.18,
+          view: 'threeQuarterRight',
+          pose: 'stand',
+          expression: 'happy',
+          outfit: 'job_seeker',
+          arm: 'shake_hand',
+        },
+        {
+          who: 'beneficiary_ceo',
+          x: 680,
+          groundY: 1450,
+          scale: 1.2,
+          view: 'threeQuarterLeft',
+          pose: 'stand',
+          expression: 'happy',
+          outfit: 'ceo_executive',
+          arm: 'shake_hand',
+        },
+      ],
+      desk: true,
+      rain: 0,
+    },
+    {
+      id: 's06-sunrise-outlook',
+      start: 37.83,
+      duration: 6.35,
+      bg: 'warm_sunrise_city',
+      mood: 'warm',
+      camera: {kind: 'pull_out', from: 1.12, to: 1.0},
+      subtitle: '',
+      actors: [
+        {
+          who: 'protagonist',
+          x: 430,
+          groundY: 1500,
+          scale: 1.22,
+          view: 'threeQuarterRight',
+          pose: 'stand',
+          expression: 'happy',
+          outfit: 'job_seeker',
+          arm: 'idle',
+        },
+        {
+          who: 'beneficiary_ceo',
+          x: 670,
+          groundY: 1494,
+          scale: 1.26,
+          view: 'threeQuarterLeft',
+          pose: 'stand',
+          expression: 'happy',
+          outfit: 'ceo_executive',
+          arm: 'point',
+          pointDir: 'right',
+        },
+      ],
+      rain: 0,
+    },
+    {
+      id: 's06-final-hold',
+      start: 44.18,
+      duration: 1.0,
+      bg: 'warm_sunrise_city',
+      mood: 'warm',
+      camera: {kind: 'static', from: 1.0, to: 1.0},
+      subtitle: '',
+      actors: [
+        {
+          who: 'protagonist',
+          x: 430,
+          groundY: 1500,
+          scale: 1.22,
           view: 'front',
           pose: 'stand',
           expression: 'happy',
-          outfit: 'mechanic_shirt',
+          outfit: 'job_seeker',
+          arm: 'idle',
+        },
+        {
+          who: 'beneficiary_ceo',
+          x: 670,
+          groundY: 1494,
+          scale: 1.26,
+          view: 'front',
+          pose: 'stand',
+          expression: 'happy',
+          outfit: 'ceo_executive',
+          arm: 'idle',
         },
       ],
-      rain: 0.0,
+      rain: 0,
     },
   ],
 };
