@@ -7,8 +7,12 @@
  *
  * Usage:
  *   node scripts/render-stills.cjs MainVideo out/checks/bread_v2 90 240 330 ...
- *     (arguments after the folder are frame numbers; "last" renders the
+    10| *     (arguments after the folder are frame numbers; "last" renders the
  *      last frame of the composition)
+ *
+ * PLATFORM NOTES: this script is OS-agnostic. The browser is resolved by
+ * Remotion itself (Chrome Headless Shell on Linux); if you must point at a
+ * specific binary, set REMOTION_BROWSER_EXECUTABLE in the environment.
  */
 
 const {execFileSync} = require('child_process');
@@ -16,9 +20,9 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.join(__dirname, '..');
-const BROWSER =
-  process.env.REMOTION_BROWSER_EXECUTABLE ??
-  'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
+
+/** Optional override — when unset, Remotion picks the browser itself. */
+const BROWSER = process.env.REMOTION_BROWSER_EXECUTABLE;
 
 const composition = process.argv[2] || 'MainVideo';
 const outDir = path.resolve(ROOT, process.argv[3] || 'out/checks');
@@ -27,21 +31,12 @@ const frameArgs = process.argv.slice(4);
 fs.mkdirSync(outDir, {recursive: true});
 
 const render = (frame, name) => {
-  const out = path.join(outDir, `${name}.png`);
+    const out = path.join(outDir, `${name}.png`);
   console.log(`📸 ${name}`);
-  execFileSync(
-    'npx',
-    [
-      'remotion',
-      'still',
-      composition,
-      out,
-      `--frame=${frame}`,
-      `--browser-executable="${BROWSER}"`,
-      '--log=error',
-    ],
-    {cwd: ROOT, stdio: 'inherit', shell: true},
-  );
+  const args = ['remotion', 'still', composition, out, `--frame=${frame}`];
+  if (BROWSER) args.push(`--browser-executable="${BROWSER}"`);
+  args.push('--log=error');
+  execFileSync('npx', args, {cwd: ROOT, stdio: 'inherit', shell: true});
 };
 
 for (const arg of frameArgs) {

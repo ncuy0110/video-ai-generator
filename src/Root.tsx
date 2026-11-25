@@ -2,6 +2,7 @@ import React from 'react';
 import {Composition} from 'remotion';
 import {MainVideo} from './MainVideo';
 import {PreviewGrid} from './PreviewGrid';
+import {CharacterSheet} from './CharacterSheet';
 import {Thumbnail} from './Thumbnail';
 import {Thumbnail2} from './Thumbnail2';
 import {Thumbnail3} from './Thumbnail3';
@@ -62,6 +63,18 @@ export const RemotionRoot: React.FC = () => {
         fps={FRAME_RATE}
         width={GRID_W}
         height={GRID_H}
+      />
+
+      {/* CharacterSheet — the rig diagnostic grid. Every hair style, outfit,
+          pose and expression the storyboard data can express. If a cell here
+          looks wrong, the engine is wrong. */}
+      <Composition
+        id="CharacterSheet"
+        component={CharacterSheet}
+        durationInFrames={1}
+        fps={FRAME_RATE}
+        width={CANVAS_W}
+        height={CANVAS_H}
       />
 
       {/* Thumbnails */}

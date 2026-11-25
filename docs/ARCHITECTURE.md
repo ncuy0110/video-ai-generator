@@ -21,106 +21,128 @@ template-2d-story-video/
 │
 ├── 📁 stories/                      # All video projects (1, 10, 100...)
 │   ├── tho-sua-xe-dem-mua/          # Story 1 (Mechanic in Rain)
-│   │   ├── storyboard.ts            # 304-line timeline data (16 scenes)
+│   │   ├── storyboard.ts            # Timeline data (the source of truth)
 │   │   ├── metadata.json            # Title, voice ID, YouTube stats, version
-│   │   ├── voice/                   # (empty — uploaded externally)
-│   │   │   └── audio.mp3            # Voice narration (29.47s)
-│   │   └── renders/                 # Output videos
-│   │       ├── video_latest.mp4     # Current render
-│   │       └── video_v1.mp4         # Version archive
+│   │   └── voice/
+│   │       └── audio.mp3            # Voice narration
 │   │
 │   ├── loi-nhan-gui-vo/             # Story 2 (Soldier's Letter)
-│   │   ├── storyboard.ts            # Placeholder (to be populated)
+│   │   ├── storyboard.ts
 │   │   ├── metadata.json
-│   │   ├── voice/ (empty)
-│   │   └── renders/ (empty)
+│   │   └── voice/
 │   │
 │   └── [new-story]/                 # Template for new stories
 │       ├── storyboard.ts
 │       ├── metadata.json
-│       ├── voice/
-│       └── renders/
+│       └── voice/
 │
 ├── 📁 src/                          # Shared codebase (all stories use this)
 │   ├── types/
 │   │   ├── storyboard.ts            # Scene, Actor, Camera move types
 │   │   └── config.ts                # Global constants (scales, colors, safe zones)
 │   │
-│   ├── components/
-│   │   ├── characters/              # Reusable rigs: Soldier, Mother, OngBa, Son, etc.
-│   │   ├── backgrounds/             # Reusable BGs: repair_shop_night, mountain_pass_rain
-│   │   ├── props/                   # Reusable props: Motorbike, Door, etc.
+│   ├── components/                  # ❄️ FROZEN ENGINE — do not edit per story
+│   │   ├── characters/
+│   │   │   ├── StickActor.tsx       # THE one rig (hair/outfit/pose/expression)
+│   │   │   └── Face.tsx             # The 6 locked expressions
+│   │   ├── layouts.ts               # 3 layout presets: solo_center/two_shot/desk_interview
+│   │   ├── backgrounds/             # SceneBackground + procedural Backgrounds
+│   │   ├── props/                   # BanhMi, ExecutiveDesk, RejectionStamps
 │   │   ├── SceneRenderer.tsx        # Generic scene layout (story-agnostic)
 │   │   ├── Camera.tsx               # Unified camera system
 │   │   ├── PostProcess.tsx          # Mood effects (vignette, grain, tint)
 │   │   ├── RainOverlay.tsx          # VFX: rain, lightning
 │   │   └── Subtitles.tsx, SpeechBubble.tsx  # UI overlays
 │   │
-│   ├── loaders/
-│   │   ├── loadStory.ts             # Dynamic story loader + metadata interface
-│   │   └── utils.ts                 # Path resolution, frame conversion, slug validation
+│   ├── data/                        # ← THE ONLY THING YOU EDIT PER STORY
+│   │   ├── storyboard.ts            # Current story's timeline (copied from stories/<slug>/)
+│   │   ├── subtitles.ts             # Verbatim subtitles (auto-generated)
+│   │   └── background-manifest.ts   # Auto-generated list of rendered backgrounds
 │   │
-│   ├── Root.tsx                     # Multi-project entry point (loads story dynamically)
+│   ├── fonts/                       # Be Vietnam Pro (.ttf), self-hosted
+│   ├── backgrounds/                 # Painted background definitions
+│   ├── Root.tsx                     # Composition registry
 │   ├── MainVideo.tsx                # Generic renderer (works for any story)
-│   ├── CharacterSheet.tsx           # Diagnostic tool
+│   ├── PreviewGrid.tsx              # 3x3 one-shot QA contact sheet
+│   ├── CharacterSheet.tsx           # Rig diagnostic grid
 │   └── Thumbnail*.tsx               # Thumbnail components
 │
-├── 📁 public/
-│   └── backgrounds/                 # Background PNGs (all stories use)
+├── 📁 public/                       # Static assets served by Remotion
+│   ├── backgrounds/                 # Painted background PNGs (current story)
+│   ├── audio*.mp3 bgm_*.mp3         # Narration + BGM
+│   └── .gitkeep
 │
-├── 📁 scripts/                      # Automation (Phase 4)
-│   ├── create-story.ts              # Scaffold new story boilerplate
-│   ├── render-story.sh              # Render one or all stories
-│   └── list-stories.sh              # Show all stories + status
+├── 📁 scripts/                      # Automation pipeline
+│   ├── prep-story.cjs               # ONE command: measure audio, sync durations, verify
+│   ├── prepare-story.cjs            # Copy stories/<slug>/storyboard.ts into src/data/
+│   ├── verify-backgrounds.cjs       # Background asset gate + manifest generator
+│   ├── verify-imports.cjs           # Linux case-sensitivity gate
+│   ├── verify-fonts.cjs             # Vietnamese glyph coverage gate
+│   ├── verify-orphans.cjs           # Dead-code gate
+│   ├── verify-geometry.cjs          # Pixel geometry gate
+│   ├── generate-voice.cjs           # ElevenLabs TTS
+│   ├── transcribe.cjs               # ElevenLabs STT (word-level)
+│   ├── build-subtitles.cjs          # STT JSON -> src/data/subtitles.ts
+│   ├── mix-bgm.cjs                  # ffmpeg mix, BGM at -20dB
+│   └── render-stills.cjs            # Diagnostic stills
 │
 ├── 📁 docs/
 │   ├── ARCHITECTURE.md              # This file
-│   ├── STORY_TEMPLATE.ts            # Boilerplate for new stories
-│   └── RENDERING.md                 # Rendering workflow
+│   ├── QUICKSTART.md                # Workflow guide
+│   ├── VIDEO_REVIEW_LOOP.md         # Gemini QA loop
+│   └── STORY_TEMPLATE.ts            # Boilerplate for new stories
 │
-├── .env                             # Story selection: ACTIVE_STORY=tho-sua-xe-dem-mua
-├── .gitignore                       # Excludes: renders/, audio files
+├── .env                             # Secrets + ACTIVE_STORY (git-ignored)
+├── .env.example                     # Template of the variables
+├── .gitignore                       # Excludes: out/, build/, .env, media artifacts
+├── .gitattributes                   # LF line endings everywhere
 ├── package.json                     # Updated scripts
-└── tsconfig.json                    # TypeScript paths: @src/*, @stories/*
+└── tsconfig.json
 ```
 
 ---
 
 ## How It Works: Story Rendering Pipeline
 
-### 1. Active Story Selection
+### 1. Story Selection
 
 ```bash
-# Default (loads stories/tho-sua-xe-dem-mua/)
+# The story currently in src/data/storyboard.ts is what renders
 npx remotion studio
 
-# Or specify a story
-ACTIVE_STORY=loi-nhan-gui-vo npx remotion studio
+# Or pick another story first (data-only, no code change)
+node scripts/prepare-story.cjs loi-nhan-gui-vo
+npx remotion studio
 ```
 
-### 2. Dynamic Loading (Root.tsx)
+### 2. Story Selection (prepare-story.cjs)
 
-When Remotion starts, `RemotionRoot` runs:
+The engine is FROZEN — a story is DATA, and it is copied into place before
+the render:
+
+```bash
+node scripts/prepare-story.cjs bat-chao
+# copies stories/bat-chao/storyboard.ts -> src/data/storyboard.ts
+# (after validating the schema: layout presets, look blocks, no pixels)
+```
+
+`src/Root.tsx` then registers the compositions against that storyboard:
 
 ```tsx
 export const RemotionRoot = () => {
-  return <StoryCompositions />;
+  return <Composition id="MainVideo" component={MainVideo} ... />;
 };
-
-// Inside StoryCompositions:
-const slug = getActiveStory();  // e.g., 'tho-sua-xe-dem-mua'
-const story = await loadStory(slug);  // Loads stories/tho-sua-xe-dem-mua/
 ```
 
 ### 3. Composition Registration
 
-For each story, Remotion gets 2 main compositions:
+The registered compositions:
 
-- `MainVideo_tho-sua-xe-dem-mua` → renders the video
-- `CharacterSheet_tho-sua-xe-dem-mua` → diagnostic rig sheet
-- `Thumbnail1_tho-sua-xe-dem-mua`, `Thumbnail2_*`, etc.
-
-Backward compat IDs also available: `MainVideo`, `CharacterSheet`, `Thumbnail`
+- `MainVideo` → renders the video (duration = `TOTAL_DURATION` from the storyboard)
+- `PreviewGrid` / `PreviewGridTint` → the one-shot QA contact sheet
+- `CharacterSheet` → diagnostic rig sheet
+- `Thumbnail`, `Thumbnail2`, `Thumbnail3`
+- `Background-<name>` → rasterizes the painted backdrops
 
 ### 4. Generic Rendering (MainVideo.tsx)
 
@@ -276,37 +298,38 @@ Each story has a metadata file (read-only after creation):
 
 ---
 
-## Dynamic Story Loading: `src/loaders/loadStory.ts`
+## Story Selection: `scripts/prepare-story.cjs`
 
 The loader abstracts away the complexity of importing any story:
 
-```typescript
-// ANY story, ANY time
-const story = await loadStory('bat-chao');
-story.storyboard.scenes[0].subtitle;      // "..."
-story.metadata.title;                       // "Bắt Chào"
-story.audioPath;                            // '/stories/bat-chao/voice/audio.mp3'
+```bash
+# ANY story, ANY time
+node scripts/prepare-story.cjs bat-chao
 ```
+
+It validates the schema BEFORE copying — a storyboard that still uses
+`who: '...'` or pixel coordinates fails loudly with a migration hint,
+instead of compiling and rendering garbage.
 
 This enables:
 
-1. **Remotion Studio** to load any story without code changes
+1. **Remotion Studio** to preview any story without code changes
 2. **CLI scripts** to render any story by slug
 3. **Batch rendering** of all 100+ stories
 4. **Future web dashboard** that lists stories + renders them
 
 ---
 
-## Adding a New Story (Phase 4+)
+## Adding a New Story
 
 ### Manual Method (copy-paste):
 
 1. Create `stories/my-new-story/`
 2. Copy `docs/STORY_TEMPLATE.ts` to `stories/my-new-story/storyboard.ts`
-3. Fill in scene data
+3. Fill in scene data (layout presets + look blocks, no pixels)
 4. Create `metadata.json`
-5. Add slug to `AVAILABLE_STORIES` in `src/loaders/loadStory.ts`
-6. Render: `ACTIVE_STORY=my-new-story npx remotion render MainVideo`
+5. Add slug to the `storyMap` in `scripts/prepare-story.cjs`
+6. Render: `node scripts/prepare-story.cjs my-new-story && npm run render`
 
 ### Automated Method (Phase 4+):
 

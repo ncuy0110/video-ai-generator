@@ -1,20 +1,63 @@
-# Secrets
+# ─── Secrets ────────────────────────────────────────────────────────────────
+# Never commit real credentials. `.env.example` documents the variables.
 .env
+.env.*
+!.env.example
 
-# Large intermediates / cache
+# ─── Node ───────────────────────────────────────────────────────────────────
+node_modules/
+npm-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.npm/
+
+# ─── Remotion ───────────────────────────────────────────────────────────────
+.remotion/
+.remotion-cache/
+build/
+out/
+# Remotion writes its bundle cache here.
+node_modules/.cache/
+
+# ─── Render output (generated, large) ───────────────────────────────────────
+*.mp4
+*.mov
+*.mkv
+*.webm
+*.avi
+*.wav
+*.m4a
+
+# ─── Python (the optional BGM generator + the video analyzer) ───────────────
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+
+# ─── OS cruft ───────────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ─── Logs & temp ───────────────────────────────────────────────────────────
 *.log
 *.tmp
-*.wav
-__pycache__/
-node_modules/
-.remotion/
-out/check_*.jpg
-out/*_check.jpg
+*.temp
+*.bak
+*~
+
+# ─── Local-only folders ─────────────────────────────────────────────────────
+_backups/
 dataset_vinnobrain/_tmpwav/
 dataset_vinnobrain/frames/
-dataset_vinnobrain/videos/*.mp4
 remake_pilot/raw.mp4
 remake_pilot/seg_*.mp4
 remake_pilot/card_*.png
 remake_pilot/compare/
 remake_pilot/v*.jpg
+
+# ─── Review loop state ──────────────────────────────────────────────────────
+out/review_state.json
+out/review_log.jsonl

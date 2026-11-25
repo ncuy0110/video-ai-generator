@@ -26,25 +26,33 @@ The **Video Review Loop** is an automated quality-assurance system that monitors
 This is **required** before running any reviews.
 
 **Option A: Interactive setup (Recommended)**
-```powershell
+```bash
 # Launch Gemini CLI and authenticate interactively
 gemini
 # Follow prompts to log in with your Google account and set up API key
 ```
 
 **Option B: Environment variable**
-```powershell
-# Set for current PowerShell session only:
-$env:GEMINI_API_KEY = "your-api-key-here"
+```bash
+# Set for the current shell session only:
+export GEMINI_API_KEY="your-api-key-here"
 node scripts/video-review-loop.cjs
 
-# Or set permanently in Windows (CMD):
-setx GEMINI_API_KEY "your-api-key-here"
-# Then restart PowerShell
+# Or make it permanent (bash / zsh)
+echo 'export GEMINI_API_KEY="your-api-key-here"' >> ~/.bashrc
 ```
 
-**Option C: Config file**
-```powershell
+**Option C: `.env` file (recommended for this repo)**
+```bash
+# The scripts read .env automatically — see .env.example
+cp .env.example .env
+# then set GEMINI_API_KEY=... inside .env
+```
+> A real environment variable always wins over `.env`, so CI/Docker work
+> without a `.env` file on disk.
+
+**Option D: Config file**
+```bash
 # Gemini CLI will create ~/.gemini/settings.json on first run
 # Just run 'gemini' once and follow prompts
 ```
@@ -53,11 +61,11 @@ setx GEMINI_API_KEY "your-api-key-here"
 1. Go to [Google AI Studio](https://aistudio.google.com)
 2. Click "Get API Key" (top-left)
 3. Create new API key or copy existing one
-4. Use in `$env:GEMINI_API_KEY` or config file
+4. Use in `GEMINI_API_KEY` (env or `.env`) or the Gemini config file
 
 **Verify setup:**
-```powershell
-$env:GEMINI_API_KEY = "your-key"
+```bash
+export GEMINI_API_KEY="your-key"
 gemini -p "Say hello" --output-format json
 # Should return JSON with response, not an error
 ```
@@ -231,9 +239,9 @@ node scripts/video-review-loop.cjs --video-path out/my_story_v2.mp4
 
 ### Manual Gemini Review (One-shot)
 
-```powershell
+```bash
 # Without the loop, just review a video once
-.\scripts\review-with-gemini.ps1 -VideoPath out/video.mp4
+node scripts/review-with-gemini.cjs out/video.mp4
 ```
 
 Output (JSON):
@@ -278,7 +286,7 @@ $env:GEMINI_API_KEY = "your-key"
 1. Check Gemini API status
 2. Verify video file exists: `ls out/video.mp4`
 3. Check logs: `tail -f out/review_log.jsonl`
-4. Try manual review: `.\scripts\review-with-gemini.ps1 -VideoPath out/video.mp4`
+4. Try manual review: `node scripts/review-with-gemini.cjs out/video.mp4`
 
 ### "Max cycles reached"
 
@@ -386,7 +394,7 @@ await fetch(webhookUrl, {
 A: Not yet. The loop stops after passing review. Manual upload next.
 
 **Q: Can I use a different AI reviewer (not Gemini)?**
-A: Yes—edit `scripts/review-with-gemini.ps1` to call a different API (OpenAI, Claude, Anthropic, etc.). Return the same JSON format.
+A: Yes—edit `scripts/review-with-gemini.cjs` to call a different API (OpenAI, Claude, Anthropic, etc.). Return the same JSON format.
 
 **Q: What happens if I edit storyboard.ts while the script is reviewing?**
 A: Script will not interfere. After review completes, it will wait for you to re-render.
@@ -401,7 +409,7 @@ A: Typically 15-30 seconds per video (depends on video length and API load).
 
 For issues or questions:
 1. Check `out/review_log.jsonl` for error details
-2. Test manually: `.\scripts\review-with-gemini.ps1 -VideoPath out/video.mp4`
+2. Test manually: `node scripts/review-with-gemini.cjs out/video.mp4`
 3. Verify Gemini CLI: `gemini --version`
 4. Check Gemini API key: `gemini config` (interactive mode)
 

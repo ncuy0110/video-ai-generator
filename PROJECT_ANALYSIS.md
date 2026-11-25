@@ -215,8 +215,8 @@ npm run studio              # Live timeline preview
 npm run render              # Render MainVideo
 npm run render-sheet        # Render CharacterSheet
 
-# Single stills
-npx remotion still MainVideo out/checks/check_NNs.png --frame=N --browser-executable="C:\Program Files\Google\Chrome\Application\chrome.exe"
+# Single stills (Remotion resolves its own browser — no --browser-executable needed)
+npx remotion still MainVideo out/checks/check_NNs.png --frame=N
 ```
 
 ### TypeScript Contracts (Type Safety)

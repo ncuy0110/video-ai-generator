@@ -12,19 +12,15 @@
 
 const fs = require('fs');
 const path = require('path');
+const {loadEnv, requireEnv} = require('./load-env.cjs');
 
-// Read .env
-const envRaw = fs.readFileSync(path.join(__dirname, '..', '.env'), 'utf8');
-const keyMatch = envRaw.match(/ELEVENLABS_API_KEY\s*=\s*(\S+)/);
-const voiceMatch = envRaw.match(/ELEVENLABS_VOICE_ID\s*=\s*(\S+)/);
-
-const apiKey = keyMatch ? keyMatch[1].trim() : '';
-const voiceId = voiceMatch ? voiceMatch[1].trim() : 'UsgbMVmY3U59ijwK5mdh';
-
-if (!apiKey) {
-  console.error('❌ NO API KEY FOUND in .env');
-  process.exit(1);
-}
+// Secrets come from the environment first, then from .env (see .env.example).
+loadEnv();
+const apiKey = requireEnv(
+  'ELEVENLABS_API_KEY',
+  'Get one at https://elevenlabs.io/app/settings/api-keys',
+);
+const voiceId = process.env.ELEVENLABS_VOICE_ID || 'UsgbMVmY3U59ijwK5mdh';
 
 // Get story slug from CLI arg or env var
 const storySlug = process.argv[2] || process.env.ACTIVE_STORY || 'tho-sua-xe-dem-mua';

@@ -149,22 +149,61 @@ ok(`AUDIO_DURATION = ${newAudio}, TOTAL_DURATION = ${newTotal}`);
 
 /* ── 4. verify the backgrounds + typecheck ───────────────────────────────── */
 
-step(4, 'Verifying backgrounds and running the typecheck…');
+step(4, 'Verifying backgrounds, imports, fonts and running the typecheck…');
 
-try {
-  execFileSync('node', [path.join(__dirname, 'verify-backgrounds.cjs'), '--check'], {
-    cwd: ROOT,
-    stdio: 'inherit',
-    shell: true,
-  });
-  ok('All story backgrounds are present.');
-} catch (e) {
-  fail(
-    'Background verification failed (see above).\n' +
-      '   Fix: render the missing PNG (node scripts/render-backgrounds.cjs) — ' +
-      'never let a scene fall back to another story\'s set.',
-  );
-}
+/** Run a verification script and fail loudly with an actionable message. */
+const runCheck = (script, okMsg, failMsg, args = []) => {
+  try {
+    execFileSync('node', [path.join(__dirname, script), ...args], {
+      cwd: ROOT,
+      stdio: 'inherit',
+      shell: true,
+    });
+    ok(okMsg);
+  } catch (e) {
+    fail(failMsg);
+  }
+};
+
+runCheck(
+  'verify-backgrounds.cjs',
+  'All story backgrounds are present.',
+  'Background verification failed (see above).\n' +
+    '   Fix: render the missing PNG (node scripts/render-backgrounds.cjs) — ' +
+    'never let a scene fall back to another story\'s set.',
+  ['--check'],
+);
+
+runCheck(
+  'verify-imports.cjs',
+  'All imports and staticFile paths resolve with the exact on-disk casing.',
+  'Import / asset casing check FAILED (see above).\n' +
+    '   Fix: match the import path to the file name on disk EXACTLY.\n' +
+    '   Windows is case-insensitive, Linux is not — this breaks only on Linux.',
+);
+
+runCheck(
+  'verify-no-secrets.cjs',
+  'No hardcoded secrets in the working tree.',
+  'Secret leak check FAILED (see above).\n' +
+    '   Fix: move the value into .env (git-ignored) and read it via process.env.\n' +
+    '   If a real key was already committed, ROTATE it — the git history keeps it.',
+);
+
+runCheck(
+  'verify-orphans.cjs',
+  'No orphan source files.',
+  'Orphan source files found (see above).\n' +
+    '   Fix: delete the dead modules, or wire them in. Dead code still compiles\n' +
+    '   and still lints clean — it only rots.',
+);
+
+runCheck(
+  'verify-fonts.cjs',
+  'The bundled font covers the full Vietnamese alphabet.',
+  'Vietnamese font coverage check FAILED (see above).\n' +
+    '   Fix: bundle a font with full Vietnamese support in src/fonts/ and declare it with @font-face.',
+);
 
 try {
   execFileSync('npx', ['tsc', '--noEmit'], {cwd: ROOT, stdio: 'inherit', shell: true});

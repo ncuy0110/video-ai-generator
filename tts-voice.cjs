@@ -1,9 +1,12 @@
 const fs = require('fs');
 const path = require('path');
-const envRaw = fs.readFileSync(path.join(__dirname, '.env'), 'utf8');
-const m = envRaw.match(/ELEVENLABS_API_KEY\s*=\s*(\S+)/);
-const key = m ? m[1].trim() : '';
-if (!key) { console.error('NO_KEY'); process.exit(1); }
+const {loadEnv, requireEnv} = require('./scripts/load-env.cjs');
+
+loadEnv();
+const key = requireEnv(
+  'ELEVENLABS_API_KEY',
+  'Get one at https://elevenlabs.io/app/settings/api-keys',
+);
 
 const TEXT = `90% mộ vô danh không bao giờ được nhận lại. Ông Tư nhận một ngôi về mình, suốt 30 năm. Cả làng bảo ông điên. Chiều nào ông cũng quét lá, thắp nhang, ngồi kể chuyện như với người sống. Hỏi thờ ai, ông chỉ cười: người nợ tui một mạng. Hôm đó tấm bia được lật lại. Trên đó khắc đúng tên ông. Năm xưa đơn vị tưởng ông đã chết. Người nằm dưới đó là thằng bạn đã đẩy ông khỏi làn đạn. Ông giữ mộ này để trả một mạng sống.`;
 

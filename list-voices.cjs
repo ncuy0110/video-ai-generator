@@ -1,9 +1,12 @@
 const fs = require('fs');
 const path = require('path');
-const envRaw = fs.readFileSync(path.join(__dirname, '.env'), 'utf8');
-const m = envRaw.match(/ELEVENLABS_API_KEY\s*=\s*(\S+)/);
-const key = m ? m[1].trim() : '';
-if (!key) { console.error('NO_KEY'); process.exit(1); }
+const {loadEnv, requireEnv} = require('./scripts/load-env.cjs');
+
+loadEnv();
+const key = requireEnv(
+  'ELEVENLABS_API_KEY',
+  'Get one at https://elevenlabs.io/app/settings/api-keys',
+);
 fetch('https://api.elevenlabs.io/v1/voices', { headers: { 'xi-api-key': key } })
   .then(async (r) => {
     const t = await r.text();

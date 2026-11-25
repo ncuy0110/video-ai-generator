@@ -60,13 +60,30 @@ Only after step 3 passes.
 ## COMMANDS
 
 ```bash
-npm run prep          # audio + durations + backgrounds + tsc, one call
+npm run prep          # audio + durations + backgrounds + imports + fonts + tsc, one call
 npm run check:grid    # -> out/preview_grid.png (+ tinted copy for the gate)
 npm run check:geometry
+npm run check:imports  # case-sensitivity gate (Linux)
+npm run check:fonts    # Vietnamese glyph coverage gate
 npm run render        # MainVideo -> out/video.mp4, --concurrency=50%
 npm run clean:cache   # ONLY when the cache is actually stale
 npm run studio        # live preview
 ```
+
+## PLATFORM (Linux-first)
+
+- **No hardcoded browser path.** Remotion resolves its own Chrome Headless Shell.
+  To pin a binary, set `REMOTION_BROWSER_EXECUTABLE` (env or `.env`) — never
+  edit the npm scripts.
+- **Secrets live in `.env`** (git-ignored). Copy `.env.example` → `.env`. A real
+  environment variable always wins over `.env`, so CI/Docker work unchanged.
+- **All scripts are POSIX-safe**: `node scripts/*.cjs`, `path.join()` for every
+  path, no PowerShell/CMD.
+- **Linux is case-sensitive.** `npm run check:imports` catches the imports
+  that work on Windows but break on Linux.
+- **Fonts are bundled**, never taken from the OS: `src/fonts/*.ttf` +
+  `@font-face` in `src/fonts/fonts.css`. `npm run check:fonts` proves the
+  Vietnamese alphabet is covered.
 
 ## HARD RULES
 
@@ -82,8 +99,10 @@ npm run studio        # live preview
 
 ## QA CHECKLIST
 
-- [ ] `npm run prep` exits 0 — durations synced, backgrounds present, typecheck clean.
+- [ ] `npm run prep` exits 0 — durations synced, backgrounds present, imports case-exact, fonts cover Vietnamese, typecheck clean.
 - [ ] `npm run check:geometry` exits 0 — 0 geometry violations.
+- [ ] `npm run check:imports` exits 0 — no casing drift (Linux is case-sensitive).
+- [ ] `npm run check:fonts` exits 0 — Vietnamese glyphs present in the bundled font.
 - [ ] `out/preview_grid.png` reviewed: props in hands, no desk clipping, subtitles change per cell and sit below the feet.
 - [ ] `out/video.mp4` duration = `AUDIO_DURATION + 1.0s … + 1.6s` (`ffprobe`).
 - [ ] No reused background, prop or outfit from another story.

@@ -12,7 +12,7 @@ npm install
 ### Render Current Story
 
 ```bash
-# Renders "tho-sua-xe-dem-mua" (default)
+# Renders the story currently in src/data/storyboard.ts
 npx remotion render MainVideo out/video.mp4
 
 # Or preview in studio first
@@ -21,19 +21,23 @@ npx remotion studio
 
 ### Render a Different Story
 
-```bash
-# Render "loi-nhan-gui-vo"
-ACTIVE_STORY=loi-nhan-gui-vo npx remotion render MainVideo out/video.mp4
+The engine is FROZEN — the storyboard is DATA, copied into place before the
+render:
 
-# Or preview first
-ACTIVE_STORY=loi-nhan-gui-vo npx remotion studio
+```bash
+# 1. copy stories/<slug>/storyboard.ts -> src/data/storyboard.ts
+node scripts/prepare-story.cjs <slug>
+
+# 2. verify, then render
+npm run check:grid && npm run check:geometry
+npm run render
 ```
 
 ### List All Stories
 
 ```bash
-grep "AVAILABLE_STORIES" src/loaders/loadStory.ts
-# Shows: tho-sua-xe-dem-mua, loi-nhan-gui-vo, bat-chao
+ls stories/
+# banh-mi-trong-mua  bat-chao  loi-nhan-gui-vo  tho-sua-xe-dem-mua
 ```
 
 ---
@@ -77,17 +81,18 @@ cp docs/STORY_TEMPLATE.ts stories/my-story/storyboard.ts
 }
 ```
 
-### 4. Add Story to Registry
+### 4. Register the Story
 
-Edit `src/loaders/loadStory.ts`:
+The registry lives in `scripts/prepare-story.cjs` (the `storyMap`):
 
-```typescript
-export const AVAILABLE_STORIES = [
-  'tho-sua-xe-dem-mua',
-  'loi-nhan-gui-vo',
-  'bat-chao',
-  'my-story',  // ADD THIS LINE
-] as const;
+```javascript
+const storyMap = {
+  'banh-mi-trong-mua': 'stories/banh-mi-trong-mua/storyboard.ts',
+  'loi-nhan-gui-vo': 'stories/loi-nhan-gui-vo/storyboard.ts',
+  'bat-chao': 'stories/bat-chao/storyboard.ts',
+  'tho-sua-xe-dem-mua': 'stories/tho-sua-xe-dem-mua/storyboard.ts',
+  'my-story': 'stories/my-story/storyboard.ts',  // ADD THIS LINE
+};
 ```
 
 ### 5. Add Audio File
@@ -102,7 +107,9 @@ export const AVAILABLE_STORIES = [
 ### 6. Render Your Story
 
 ```bash
-ACTIVE_STORY=my-story npx remotion render MainVideo stories/my-story/renders/video_latest.mp4
+node scripts/prepare-story.cjs my-story
+npm run check:grid && npm run check:geometry
+npm run render
 ```
 
 ---
@@ -332,7 +339,8 @@ x: 780    // Far right
 ### Preview in Studio (Before Render)
 
 ```bash
-ACTIVE_STORY=my-story npx remotion studio
+node scripts/prepare-story.cjs my-story
+npx remotion studio
 # Opens web player at localhost:3000
 # Adjust timing, positions, test before final render
 ```
@@ -340,21 +348,21 @@ ACTIVE_STORY=my-story npx remotion studio
 ### Fast Test Render (1 second)
 
 ```bash
-ACTIVE_STORY=my-story npx remotion render MainVideo test.mp4 --end-frame=30
+npx remotion render MainVideo test.mp4 --end-frame=30
 # Renders only first 1 second (30 frames @ 30fps)
 ```
 
 ### Full Render
 
 ```bash
-ACTIVE_STORY=my-story npx remotion render MainVideo stories/my-story/renders/video_latest.mp4 --concurrency=2
-# Renders entire video, up to 2 parallel threads
+npm run render
+# Renders entire video to out/video.mp4
 ```
 
 ### Render with Custom Codec
 
 ```bash
-ACTIVE_STORY=my-story npx remotion render MainVideo output.mp4 --codec=h264 --crf=20
+npx remotion render MainVideo output.mp4 --codec=h264 --crf=20
 # CRF 20 = high quality (smaller file, slower render)
 # CRF 28 = medium quality (default)
 ```
@@ -365,7 +373,7 @@ ACTIVE_STORY=my-story npx remotion render MainVideo output.mp4 --codec=h264 --cr
 
 ### "Story not found"
 
-Check `src/loaders/loadStory.ts` has your slug in `AVAILABLE_STORIES`.
+Check `scripts/prepare-story.cjs` has your slug in its `storyMap`.
 
 ### "Cannot find audio file"
 

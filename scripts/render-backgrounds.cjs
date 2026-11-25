@@ -16,10 +16,11 @@ const path = require('path');
 const ROOT = path.join(__dirname, '..');
 const OUT_DIR = path.join(ROOT, 'public', 'backgrounds');
 
-/** Chrome/Edge already installed on this machine (Remotion's own download failed). */
-const BROWSER =
-  process.env.REMOTION_BROWSER_EXECUTABLE ??
-  'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
+/**
+ * Optional browser override — when unset, Remotion resolves the browser
+ * itself (Chrome Headless Shell on Linux, system Chrome elsewhere).
+ */
+const BROWSER = process.env.REMOTION_BROWSER_EXECUTABLE;
 
 const BACKGROUNDS = [
   'rainy_alley_shelter',
@@ -43,7 +44,7 @@ for (const name of BACKGROUNDS) {
         'still',
         comp,
         out,
-        `--browser-executable="${BROWSER}"`,
+        ...(BROWSER ? [`--browser-executable="${BROWSER}"`] : []),
         '--log=error',
       ],
       {cwd: ROOT, stdio: 'inherit', shell: true},

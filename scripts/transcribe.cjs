@@ -15,17 +15,15 @@
 
 const fs = require('fs');
 const path = require('path');
+const {loadEnv, requireEnv} = require('./load-env.cjs');
 
 const ROOT = path.join(__dirname, '..');
 
-const envRaw = fs.readFileSync(path.join(ROOT, '.env'), 'utf8');
-const keyMatch = envRaw.match(/ELEVENLABS_API_KEY\s*=\s*(\S+)/);
-const apiKey = keyMatch ? keyMatch[1].trim() : '';
-
-if (!apiKey) {
-  console.error('❌ NO API KEY FOUND in .env');
-  process.exit(1);
-}
+loadEnv();
+const apiKey = requireEnv(
+  'ELEVENLABS_API_KEY',
+  'Get one at https://elevenlabs.io/app/settings/api-keys',
+);
 
 const audioPath = path.resolve(ROOT, process.argv[2] || 'public/audio_banh_mi.mp3');
 const outPath = path.resolve(ROOT, process.argv[3] || 'out/stt_banh_mi.json');

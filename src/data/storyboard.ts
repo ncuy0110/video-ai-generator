@@ -39,7 +39,7 @@ export const W = 1080;
 export const H = 1920;
 
 /** Exact narration length in seconds, measured with ffprobe. */
-export const AUDIO_DURATION = 43.68; // narration length, measured by ffprobe on public/audio_banh_mi.mp3 // narration length, measured by ffprobe on public/audio_banh_mi.mp3 // measured by ffprobe on public/audio_banh_mi_mixed.mp3
+export const AUDIO_DURATION = 43.68; // narration length, measured by ffprobe on public/audio_banh_mi.mp3 // narration length, measured by ffprobe on public/audio_banh_mi.mp3 // narration length, measured by ffprobe on public/audio_banh_mi.mp3 // narration length, measured by ffprobe on public/audio_banh_mi.mp3 // narration length, measured by ffprobe on public/audio_banh_mi.mp3 // narration length, measured by ffprobe on public/audio_banh_mi.mp3 // measured by ffprobe on public/audio_banh_mi_mixed.mp3
 /** Grace tail after the last spoken word. */
 export const TAIL = 1.5;
 /** Total duration in frames — no 15-second dead-air tail. */

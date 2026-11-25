@@ -87,25 +87,20 @@ const parseArgs = () => {
 
 // --- GEMINI REVIEW ---
 const reviewWithGemini = (videoPath) => {
-  return new Promise((resolve, reject) => {
-    const psScript = path.join(ROOT, 'scripts', 'review-with-gemini.ps1');
-    
-    if (!fs.existsSync(psScript)) {
-      reject(new Error(`PowerShell script not found: ${psScript}`));
+    return new Promise((resolve, reject) => {
+    const reviewScript = path.join(ROOT, 'scripts', 'review-with-gemini.cjs');
+
+    if (!fs.existsSync(reviewScript)) {
+      reject(new Error(`Review script not found: ${reviewScript}`));
       return;
     }
-    
+
     log('gemini_request', { video: path.relative(ROOT, videoPath) });
-    
-    // Spawn PowerShell process
-    const ps = spawn('powershell.exe', [
-      '-NoProfile',
-      '-ExecutionPolicy', 'Bypass',
-      '-File', psScript,
-      '-VideoPath', path.relative(ROOT, videoPath)
-    ], {
+
+    // Spawn the cross-platform Node reviewer (no PowerShell dependency).
+    const ps = spawn(process.execPath, [reviewScript, path.relative(ROOT, videoPath)], {
       cwd: ROOT,
-      stdio: ['pipe', 'pipe', 'pipe']
+      stdio: ['pipe', 'pipe', 'pipe'],
     });
     
     let stdout = '';
@@ -122,7 +117,7 @@ const reviewWithGemini = (videoPath) => {
     ps.on('close', (code) => {
       if (code !== 0) {
         log('gemini_error', { code, stderr: stderr.slice(0, 500) });
-        reject(new Error(`PowerShell exited with code ${code}: ${stderr}`));
+        reject(new Error(`Reviewer exited with code ${code}: ${stderr}`));
         return;
       }
       
